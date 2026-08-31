@@ -1,0 +1,14 @@
+@startuml challenge01
+left to right direction
+skinparam actorstyle awesome
+actor guest as g
+actor admin as a 
+package Website {
+    usecase visit
+    usecase contact
+    usecase manage
+}
+g --> visit
+g --> contact
+a --> manage
+@enduml

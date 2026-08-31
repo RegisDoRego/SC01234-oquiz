@@ -17,9 +17,8 @@ En plus des moyens de contact en bas de page, des raccourcis peuvent être ajout
 | ------ | --------- | ------ |
 | visiteur | en savoir plus sur l'entreprise | comprendre ce qu'elle fait et juger de sa fiabilité |
 | visiteur | consulter les projets disponibles | décider si je suis intéressé, et par quoi |
-| visiteur | entrer en contact avec l'entreprise | etablir un nouveau projet o participer à un projet existant |
+| visiteur | entrer en contact avec l'entreprise | etablir un nouveau projet ou participer à un projet existant |
 | admin | m'authentifier en tant que gestionnaire du site | l'administrer |
 | admin | CRUD des projets | mettre à jour le site en fonction des besoins de l'entreprise |
 | admin | recevoir les messages | prendre contact avec les clients potentiels |
-|  |  |  |
-|  |  |  |
+
