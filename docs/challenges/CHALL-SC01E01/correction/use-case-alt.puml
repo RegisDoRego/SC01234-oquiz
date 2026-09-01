@@ -1,0 +1,39 @@
+@startuml cas_utilisation_ovitrine
+ 
+left to right direction
+
+actor Visiteur
+actor Administrateur
+
+rectangle "O'vitrine" {
+usecase "Voir la liste des projets" as UC1
+usecase "Voir la fiche détaillée d'un projet" as UC2
+usecase "Consulter les informations de contact" as UC3
+usecase "Consulter les mentions légales" as UC4
+
+usecase "Se connecter" as UC5
+usecase "Ajouter un projet" as UC6
+usecase "Modifier un projet" as UC7
+usecase "Supprimer un projet" as UC8
+usecase "Personnaliser le logo" as UC9
+}
+
+Visiteur -- UC1
+Visiteur -- UC2
+Visiteur -- UC3
+Visiteur -- UC4
+
+Administrateur -- UC5
+Administrateur -- UC6
+Administrateur -- UC7
+Administrateur -- UC8
+Administrateur -- UC9
+
+UC2 .> UC1 : <<extend>>
+
+UC6 .> UC5 : <<include>>
+UC7 .> UC5 : <<include>>
+UC8 .> UC5 : <<include>>
+UC9 .> UC5 : <<include>>
+
+@enduml
