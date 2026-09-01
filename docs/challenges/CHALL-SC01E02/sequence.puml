@@ -1,0 +1,21 @@
+@startuml
+actor client as c
+participant form as f 
+participant system as s 
+
+c -> f: submit 
+activate f
+f -> s: check for errors or duplicates
+activate s
+alt no errors or duplicates
+  s -> c : send confirmation email
+  s -> f: return success
+  f -> c: return success
+else errors or duplicates
+  s -> f: return errors or duplicates
+  f -> c: return errors or duplicates
+end
+deactivate s
+deactivate f
+
+@enduml
