@@ -1,0 +1,24 @@
+@startuml Séquence DAB
+
+actor Client as C
+participant DAB as D
+participant "Serveur banque" as B
+
+C -> D : Demande de retrait
+activate D
+D -> B : Interroger solde 
+activate B
+B -> B: Vérification du solde
+
+alt Solde Disponible
+  B ->D : solde disponible
+
+  D ->> B : Modification du solde
+  D -> C : Sortie Billets
+else
+  B -> D : solde insuffisant
+  deactivate B
+  D -> C: solde insuffisant
+end
+deactivate D
+@enduml
