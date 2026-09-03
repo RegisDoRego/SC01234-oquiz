@@ -1,0 +1,56 @@
+{
+  "name": "sc01234-oquiz",
+  "version": "1.0.0",
+  "description": "- [Cours et conceptions](./docs/) - [Planning du bloc C](./docs/cours/programme-bloc-C.md) - [REAC & RE - CDA](./docs/cours/programme-TP.md)",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "======= Pour la prod =======": "========================",
+    "start": "node dist/index.js",
+    "build": "tsc",
+    "======= Pour le dev ========": "========================",
+    "dev": "tsx --watch --env-file=.env index.ts",
+    "======= Pour la BDD ========": "========================",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:reset": "prisma migrate reset --force",
+    "db:generate": "prisma generate",
+    "db:seed": "tsx --env-file=.env ./src/models/seeding.ts",
+    "db:reset": "npm run db:migrate:reset && npm run db:seed",
+    "db:studio": "prisma studio"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/O-clock-Kyoto/SC01234-oquiz-BenoitOclock.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/O-clock-Kyoto/SC01234-oquiz-BenoitOclock/issues"
+  },
+  "homepage": "https://github.com/O-clock-Kyoto/SC01234-oquiz-BenoitOclock#readme",
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "pg": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.4.1",
+    "@types/pg": "^8.23.1",
+    "nodemon": "^3.1.14",
+    "prisma": "^7.10.0",
+    "tsx": "^4.23.13",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "prisma@7.10.0": true,
+    "@prisma/engines@7.10.0": true
+  }
+}
