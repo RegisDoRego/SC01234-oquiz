@@ -20,11 +20,11 @@ COPY ./ ./
 # On va générer le client prisma
 RUN npm run db:generate
 
-# On build le projet
-RUN npm run build
+# # On build le projet
+# RUN npm run build
 
 # On expose le port 4000 (Facultatif)
 EXPOSE 4000
 
 # Au lancement de notre image, je veux que cette commande soit lancée
-CMD ['npm', "run", "start"]
+CMD ["npm", "run", "dev"]
