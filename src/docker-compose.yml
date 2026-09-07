@@ -20,3 +20,27 @@ services:
     # On bind le port 5433 sur le 5432 du conteneur
     ports:
       - 5433:5432
+
+  # On crée le service rattaché au conteneur "api"
+  api:
+    # Cette fois-ci notre api ne va pas être basée sur une image mais sur un Dockerfile.
+    # Donc, je ne vais pas pouvoir utilise image, je vais à la place utiliser la propriété "build" !
+    build:
+      # context = là où se trouve le fichier Dockerfile
+      context: ./api
+      # dockerfile = Comment s'appelle mon Dockerfile
+      dockerfile: Dockerfile
+
+    # Permet de dire à docker compose que le service api a besoin de "bdd" pour fonctionner
+    # En gros, il va lancer api après que bdd sera lancé
+    depends_on:
+      - bdd
+
+    # Mettre les variables d'environnement, on aura plus besoin du .env
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://oquiz:oquiz@bdd:5432/oquiz?schema=public
+
+    # On bind le port 4001 sur le 4000 du conteneur
+    ports:
+      - 4001:4000
