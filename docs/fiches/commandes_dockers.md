@@ -140,6 +140,8 @@ sudo docker exec -it <nom du conteneur> bash
 - ``` bash ```: Avec quoi vous allez interagir (ça peut-être aussi avec "sh" par exemple)
 *Cette commande ne peut fonctionner que sur des conteneurs actif*
 
+Si vous souhaiter sortir du conteneur : `exit`
+
 ### Networks
 
 Un réseau est un ensemble de machine qui peuvent communiquer entre-elles. Dans le cadre de Docker, un réseau s'est un regroupement de conteneurs.
