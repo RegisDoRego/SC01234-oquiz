@@ -1,0 +1,22 @@
+# Pour créer nos conteneurs, on va utiliser la propriété "services"
+# Il suffira de mettre à l'intérieur de services, les conteneurs souhaité
+
+# Attention, n'oubliez pas de mettre des tabulations dès que l'on rentre dans un niveau inférieur !
+
+services:
+
+  # On crée le service rattaché au conteneur "bdd"
+  bdd:
+    # On défini l'image qui sera utilisée
+    image: postgres:17
+    
+    # On défini les variables d'environnement pour créer la BDD
+    # CF: https://hub.docker.com/_/postgres
+    environment:
+      POSTGRES_PASSWORD: oquiz
+      POSTGRES_USER: oquiz
+      POSTGRES_DB: oquiz
+
+    # On bind le port 5433 sur le 5432 du conteneur
+    ports:
+      - 5433:5432
