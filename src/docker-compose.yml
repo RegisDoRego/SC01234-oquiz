@@ -21,6 +21,9 @@ services:
     ports:
       - 5433:5432
 
+    volumes:
+      - oquiz-volume:/var/lib/postgresql/data
+
   # On crée le service rattaché au conteneur "api"
   api:
     # Cette fois-ci notre api ne va pas être basée sur une image mais sur un Dockerfile.
@@ -44,3 +47,7 @@ services:
     # On bind le port 4001 sur le 4000 du conteneur
     ports:
       - 4001:4000
+
+# Création d'un volume managé pour conserver la persistance des données
+volumes:
+  oquiz-volume:
