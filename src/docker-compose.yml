@@ -9,7 +9,7 @@ services:
   bdd:
     # On défini l'image qui sera utilisée
     image: postgres:17
-    
+
     # On défini les variables d'environnement pour créer la BDD
     # CF: https://hub.docker.com/_/postgres
     environment:
@@ -47,6 +47,11 @@ services:
     # On bind le port 4001 sur le 4000 du conteneur
     ports:
       - 4001:4000
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
 
 # Création d'un volume managé pour conserver la persistance des données
 volumes:
