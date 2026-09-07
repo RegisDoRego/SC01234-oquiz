@@ -93,6 +93,7 @@ Lancer un conteneur:
 sudo docker run <nom de l'image>
 ```
 - ``` -d ``` : lancer le conteneur en tâche de fond
+- ``` -e ``` : Ajouter une variable d'environnement
 - ``` -p <port de notre host>:<port du conteneur> ``` : lancer le conteneur avec un mapping du port
 - ``` --name <nom du conteneur> ``` : Donner un nom au conteneur
 - ``` --network <nom du réseau> ``` : Ajouter le conteneur à un réseau
