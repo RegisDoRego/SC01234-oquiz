@@ -1,7 +1,10 @@
 import express from "express";
 import { router as apiRouter } from "./routers/index.router.ts";
+import cors from "cors";
 
 export const app = express();
+
+app.use(cors());
 
 app.use(express.json());
 // je branche le middleware apiRouter sur la router "/api"
