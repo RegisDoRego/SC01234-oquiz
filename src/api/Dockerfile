@@ -27,4 +27,4 @@ RUN npm run build
 EXPOSE 4000
 
 # Au lancement de notre image, je veux que cette commande soit lancée
-CMD ["npm", "run", "start"]
+CMD ["npm", "run", "docker:start"]
