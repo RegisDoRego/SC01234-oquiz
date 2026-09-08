@@ -21,6 +21,8 @@ services:
     ports:
       - 5433:5432
 
+    restart: unless-stopped # Permet de redémarrer le conteneur même en cas de crash
+
     volumes:
       - oquiz-volume:/var/lib/postgresql/data
 
@@ -44,9 +46,25 @@ services:
       PORT: 4000
       DATABASE_URL: postgresql://oquiz:oquiz@bdd:5432/oquiz?schema=public
 
+    restart: unless-stopped # Permet de redémarrer le conteneur même en cas de crash
     # On bind le port 4001 sur le 4000 du conteneur
     ports:
       - 4001:4000
+  
+  # Adminer est une interface pour gérer notre base de donnée
+  adminer:
+    # On récupère l'image d'adminer
+    image: adminer
+    restart: unless-stopped # Permet de redémarrer le conteneur même en cas de crash
+
+    # Permet de binder les ports
+    ports:
+      - 8080:8080
+
+    # Dit que adminer a besoin que la BDD soit lancé avant de lancer le conteneur adminer
+    depends_on:
+      - bdd
+
 
 # Création d'un volume managé pour conserver la persistance des données
 volumes:
