@@ -13,13 +13,13 @@ services:
     # On défini les variables d'environnement pour créer la BDD
     # CF: https://hub.docker.com/_/postgres
     environment:
-      POSTGRES_PASSWORD: oquiz
-      POSTGRES_USER: oquiz
-      POSTGRES_DB: oquiz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
 
     # On bind le port 5433 sur le 5432 du conteneur
     ports:
-      - 5433:5432
+      - ${POSTGRES_PORT}:5432
 
     restart: unless-stopped # Permet de redémarrer le conteneur même en cas de crash
 
@@ -46,13 +46,13 @@ services:
 
     # Mettre les variables d'environnement, on aura plus besoin du .env
     environment:
-      PORT: 4000
-      DATABASE_URL: postgresql://oquiz:oquiz@bdd:5432/oquiz?schema=public
+      PORT: ${API_PORT}
+      DATABASE_URL: ${DATABASE_URL}
 
     restart: unless-stopped # Permet de redémarrer le conteneur même en cas de crash
     # On bind le port 4001 sur le 4000 du conteneur
     ports:
-      - 4001:4000
+      - ${API_HOST_PORT}:${API_PORT}
     networks:
     - oquiz-network
   
@@ -64,7 +64,7 @@ services:
 
     # Permet de binder les ports
     ports:
-      - 8080:8080
+      - ${ADMINER_PORT}:8080
 
     # Dit que adminer a besoin que la BDD soit lancé avant de lancer le conteneur adminer
     depends_on:
@@ -105,3 +105,6 @@ volumes:
 # Créons un network pour oquiz
 networks:
   oquiz-network:
+
+# Pour lancer le docker-compose.yml : docker compose --env-file=.env.docker up -d
+# L'option --env-file permet de renseigner le fichier de variable d'environnement
