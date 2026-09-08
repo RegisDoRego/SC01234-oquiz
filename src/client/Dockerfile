@@ -53,3 +53,6 @@ EXPOSE 80
 # Définir la commande de lancement de Nginx
 # Généralement nginx -g 'daemon off;'
 CMD ["nginx", "-g", "daemon off;"]
+
+# Si vous souhaitez créer l'image manuellement : docker build --build-arg VITE_API_BASE_URL=http://localhost:4001/api -t client-image:x ./
+# x étant le numéro de la version que vous souhaitez

@@ -26,6 +26,9 @@ services:
     volumes:
       - oquiz-volume:/var/lib/postgresql/data
 
+    networks:
+    - oquiz-network
+
   # On crée le service rattaché au conteneur "api"
   api:
     # Cette fois-ci notre api ne va pas être basée sur une image mais sur un Dockerfile.
@@ -50,6 +53,8 @@ services:
     # On bind le port 4001 sur le 4000 du conteneur
     ports:
       - 4001:4000
+    networks:
+    - oquiz-network
   
   # Adminer est une interface pour gérer notre base de donnée
   adminer:
@@ -65,7 +70,38 @@ services:
     depends_on:
       - bdd
 
+    networks:
+    - oquiz-network
+
+  # On crée le service rattaché au conteneur "client"
+  # CF > Enoncé challenge C02E01
+  client:
+    # On build l'image à partir du Dockerfile qui est dans ./client
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      # Ici on fourni à notre Dockerfile l'argument requis
+      # ${API_URL} est une variable d'environnement dans le fichier .env.docker
+      args:
+        - VITE_API_BASE_URL=${API_URL}
+    # On bind notre port 8000 (.env.docker) sur le port 80
+    ports:
+      - ${CLIENT_PORT}:80
+
+    # On a besoin que l'API soit lancée avant de lancer le client
+    depends_on:
+      - api
+
+    restart: unless-stopped # Permet de redémarrer le conteneur même en cas de crash
+
+    # On met le client dans le network
+    networks:
+      - oquiz-network
 
 # Création d'un volume managé pour conserver la persistance des données
 volumes:
   oquiz-volume:
+
+# Créons un network pour oquiz
+networks:
+  oquiz-network:
