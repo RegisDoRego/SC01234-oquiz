@@ -4,8 +4,8 @@ import * as levelController from "../controllers/levels.controller.ts";
 export const router = Router();
 
 // Création d'un niveau
-router.get("/levels", levelController.getLevels);
-router.get("/levels/:id", levelController.getLevelById);
-router.post("/levels", levelController.createLevel);
-router.patch("/levels/:id", levelController.updateLevel);
-router.delete("/levels/:id", levelController.deleteLevel);
+router.get("/api/levels", levelController.getLevels);
+router.get("/api/levels/:id", levelController.getLevelById);
+router.post("/api/levels", levelController.createLevel);
+router.patch("/api/levels/:id", levelController.updateLevel);
+router.delete("/api/levels/:id", levelController.deleteLevel);
