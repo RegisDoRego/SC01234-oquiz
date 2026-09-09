@@ -25,3 +25,14 @@ model User {
 
   @@map("user")
 }
+
+model Level {
+  id        Int    @id @default(autoincrement())
+  
+  name  String @db.VarChar(50) @unique
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("level")
+}

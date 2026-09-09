@@ -20,4 +20,13 @@ await prisma.user.createMany({
   ],
 });
 
+// Levels
+await prisma.level.createMany({
+  data: [
+    {name: "facile"},
+    {name: "moyen"},
+    {name: "difficile"}
+  ]
+})
+
 console.log(`📊 Échantillonnage effectué avec succès.`);
