@@ -1,7 +1,7 @@
 ### Création d'un level
 POST http://localhost:4000/api/levels
-Content-Type: "application/json"
+Content-Type: application/json
 
 {
-    name: "hardcore"
+    "name": "hardcore"
 }
