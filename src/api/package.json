@@ -20,7 +20,9 @@
     "db:generate": "prisma generate",
     "db:seed": "tsx --env-file=.env ./src/models/seeding.ts",
     "db:reset": "npm run db:migrate:reset && npm run db:seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "======= Pour les tests ========": "========================",
+    "test:unit": "npx tsx --test **/*.unit.test.ts"
   },
   "repository": {
     "type": "git",
