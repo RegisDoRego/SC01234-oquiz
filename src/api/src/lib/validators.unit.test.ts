@@ -42,5 +42,49 @@ describe("isValidPassword", () => {
 
         // Assert: Vérification du bon fonctionnement
         assert.strictEqual(result, false)
-    }) 
+    })
+
+    it("should return false when there is no lowercase", () => {
+        // Arrange: Mise en place des données nécessaire au test
+        const password = "AAAAAAAA!1"
+
+        // Act: Execution de la fonction à tester
+        const result = isValidPassword(password)
+
+        // Assert: Vérification du bon fonctionnement
+        assert.strictEqual(result, false)
+    })
+
+    it("should return false when there is no uppercase", () => {
+        // Arrange: Mise en place des données nécessaire au test
+        const password = "aaaaaaaa!1"
+
+        // Act: Execution de la fonction à tester
+        const result = isValidPassword(password)
+
+        // Assert: Vérification du bon fonctionnement
+        assert.strictEqual(result, false)
+    })
+
+    it("should return false when there is no number", () => {
+        // Arrange: Mise en place des données nécessaire au test
+        const password = "Aaaaaaaa!!"
+
+        // Act: Execution de la fonction à tester
+        const result = isValidPassword(password)
+
+        // Assert: Vérification du bon fonctionnement
+        assert.strictEqual(result, false)
+    })
+
+    it("should return false when there is no special character", () => {
+        // Arrange: Mise en place des données nécessaire au test
+        const password = "Aaaaaaaa11"
+
+        // Act: Execution de la fonction à tester
+        const result = isValidPassword(password)
+
+        // Assert: Vérification du bon fonctionnement
+        assert.strictEqual(result, false)
+    })
 })
