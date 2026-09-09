@@ -8,6 +8,64 @@ import { prisma } from "../models/index.ts";
 // CF : https://zod.dev
 import * as z from "zod";
 
+export async function getLevels(req: Request, res: Response) {
+    try {
+        const levels = await prisma.level.findMany();
+        res.status(200).json(levels);
+    } catch (error) {
+        console.error(error)
+        res.status(500).json(error)
+    }
+}
+
+export async function getLevelById(req: Request, res: Response) {
+    try {
+        const { id } = req.params;
+        const level = await prisma.level.findUnique({
+            where: { id: Number(id) }
+        });
+        if (!level) {
+            return res.status(404).json({ message: "Level not found" });
+        }
+        res.status(200).json(level);
+    } catch (error) {
+        console.error(error)
+        res.status(500).json(error)
+    }
+}
+
+export async function updateLevel(req: Request, res: Response) {
+    try {
+        const { id } = req.params;
+        const { name } = req.body;
+
+        const updatedLevel = await prisma.level.update({
+            where: { id: Number(id) },
+            data: { name }
+        });
+
+        res.status(200).json(updatedLevel);
+    } catch (error) {
+        console.error(error)
+        res.status(500).json(error)
+    }
+}
+
+export async function deleteLevel(req: Request, res: Response) {
+    try {
+        const { id } = req.params;
+
+        await prisma.level.delete({
+            where: { id: Number(id) }
+        });
+
+        res.status(204).send();
+    } catch (error) {
+        console.error(error)
+        res.status(500).json(error)
+    }
+}
+
 export async function createLevel(req: Request, res: Response) {
 
     try {
