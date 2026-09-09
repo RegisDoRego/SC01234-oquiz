@@ -38,5 +38,21 @@ describe("[GET] /api/users", () => {
         }
     
     })
+
+    it("should not return the password", async () => {
+        // Arrange
+        await prisma.user.createMany( { data: [
+            { firstname: "Alice", lastname: "Dupont", email: "alice@example.com", password: "Azerty123!" },
+            { firstname: "Bob", lastname: "Renault", email: "bob@example.com", password: "Azerty123!" }
+        ]})
+
+        // Act
+        const httpResponse = await fetch("http://localhost:7357/api/users");
+        const body = await httpResponse.json()
+
+        // Assert
+        assert.strictEqual(body[0].password, undefined)
+        assert.strictEqual(body[1].password, undefined)
+    })
     
 })
