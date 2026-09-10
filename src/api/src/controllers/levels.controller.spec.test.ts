@@ -22,12 +22,19 @@ describe("[POST] /api/levels", () => {
 
 describe("[GET] /api/levels", () => {
     it("should return all levels in the database", async () => {
+        const levels = await prisma.level.createManyAndReturn({
+            data: [
+                { name: "facile" },
+                { name: "difficile" },
+                { name: "expert" }
+            ]
+        })
         // Act
         const response = await fetch("http://localhost:7357/api/levels");
-        const levels = await response.json();
+        const foundlevels = await response.json();
 
         // Assert
-        assert.ok(Array.isArray(levels));
+        assert.ok(Array.isArray(foundlevels));
     });
 });
 

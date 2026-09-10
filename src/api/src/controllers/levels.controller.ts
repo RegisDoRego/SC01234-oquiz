@@ -10,7 +10,7 @@ import * as z from "zod";
 
 export async function getLevels(req: Request, res: Response) {
     try {
-        const levels = await prisma.level.findMany();
+        const levels:Array<object> = await prisma.level.findMany();
         res.status(200).json(levels);
     } catch (error) {
         console.error(error)
@@ -21,7 +21,7 @@ export async function getLevels(req: Request, res: Response) {
 export async function getLevelById(req: Request, res: Response) {
     try {
         const { id } = req.params;
-        const level = await prisma.level.findUnique({
+        const level:object | null = await prisma.level.findUnique({
             where: { id: Number(id) }
         });
         if (!level) {
@@ -59,7 +59,7 @@ export async function deleteLevel(req: Request, res: Response) {
             where: { id: Number(id) }
         });
 
-        res.status(204).send();
+        res.status(204).send({message: "Level deleted successfully"});
     } catch (error) {
         console.error(error)
         res.status(500).json(error)
