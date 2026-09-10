@@ -189,6 +189,7 @@ describe("[POST] /api/levels", () => {
 });
 
 describe("[PATCH] /api/levels/:id", () => {
+
     it("should return an updated level with correct properties", async () => {
         // Arrange
         const level = await prisma.level.create({data: {name: "faciles"}})
@@ -260,6 +261,25 @@ describe("[PATCH] /api/levels/:id", () => {
 
         // Assert
         assert.strictEqual(httpResponse.status, 422)
+
+    })
+
+    it("should return a 409 error if there is already a level with the same name in the database", async () => {
+        // Arrange
+        // Ici on crée 2 valeur en BDD, une qui va servir à être modifiée et l'autre qui servira de valeur pour éviter le doublon et déclencher l'erreur
+        const body = { name: "facile" };
+        await prisma.level.create({data: {name: "facile"}})
+        const level = await prisma.level.create({data: {name: "difficile"}})
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 409)
 
     })
 

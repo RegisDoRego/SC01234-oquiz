@@ -133,6 +133,12 @@ export async function updateLevel(req: Request, res: Response) {
             return
         }
 
+        // Erreur 409 si le level existe déjà en BDD
+        if(error.code === "P2002") {
+            res.status(409).json({error: "Level already exist on database"})
+            return;
+        }
+
         // Documentation : https://zod.dev/basics#handling-errors
         if(error instanceof z.ZodError) {
             if(error.issues[0].code === "invalid_type") {
