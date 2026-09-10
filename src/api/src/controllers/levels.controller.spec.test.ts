@@ -59,6 +59,34 @@ describe("[GET] /api/levels", () => {
     })
 })
 
+describe("[GET] /api/levels/:id", () => {
+
+    it("should return level with the expected properties (id, name, createdAt, updatedAt)", async () => {
+        // Arrange
+        // On insère une donnée en BDD
+        const level = await prisma.level.create({
+            data: {name: "facile"}
+        })
+
+        // Act
+        // Cette écriture est également possible : const httpResponse = await fetch("http://localhost:7357/api/levels/" + level.id)
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`)
+        const body = await httpResponse.json()
+
+        // Assert
+        // On vérifie que l'on récupère bien les bonnes propriétés
+        assert.ok(body.id)
+        assert.ok(body.name)
+        assert.ok(body.createdAt)
+        assert.ok(body.updatedAt)
+
+        // On vérifie que le level ajouté est bien en BDD
+        assert.strictEqual(body.name, level.name)
+
+    })
+
+})
+
 describe("[POST] /api/levels", () => {
     it("should create a level in the database", async () => {
         // Arrange

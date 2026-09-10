@@ -10,11 +10,19 @@ import * as z from "zod";
 
 export async function getAllLevels(req: Request, res: Response) {
 
-    // Récupérer tous les levels depuis la BDD
-    const levels:Array<object> = await prisma.level.findMany();
+    try {
+        // Récupérer tous les levels depuis la BDD
+        const levels:Array<object> = await prisma.level.findMany();
 
-    // On retourne les levels
-    res.status(200).json(levels)
+        // On retourne les levels
+        res.status(200).json(levels)
+
+    } catch (error) {
+        
+        // Pour gérer les erreurs éventuelles
+        res.status(500).json({error})
+    }
+
 }
 
 export async function getLevel(req: Request, res: Response) {
