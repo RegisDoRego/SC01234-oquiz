@@ -24,7 +24,9 @@
     "======= Pour les tests ========": "========================",
     "test:unit": "npx tsx --test **/*.unit.test.ts",
     "test:spec": "npx tsx --test --env-file=./test/config/.env.test --import ./test/config/global-setup.ts --experimental-test-isolation=none ./**/*.spec.test.ts",
-    "prepare": "husky"
+    "======= BONUS ========": "========================",
+    "prepare": "husky",
+    "eslint": "npx eslint"
   },
   "repository": {
     "type": "git",
@@ -48,14 +50,17 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.4.1",
     "@types/pg": "^8.23.1",
+    "eslint": "^10.10.0",
     "nodemon": "^3.1.14",
     "prisma": "^7.10.0",
     "tsx": "^4.23.13",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.70.0"
   },
   "allowScripts": {
     "prisma@7.10.0": true,
