@@ -25,7 +25,6 @@
     "test:unit": "npx tsx --test **/*.unit.test.ts",
     "test:spec": "npx tsx --test --env-file=./test/config/.env.test --import ./test/config/global-setup.ts --experimental-test-isolation=none ./**/*.spec.test.ts",
     "======= BONUS ========": "========================",
-    "prepare": "husky",
     "eslint": "npx eslint"
   },
   "repository": {
