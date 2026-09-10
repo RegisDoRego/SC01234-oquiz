@@ -228,4 +228,39 @@ describe("[PATCH] /api/levels/:id", () => {
         // Assert
         assert.strictEqual(httpResponse.status, 404)
     })
+
+    it("should return a 422 error if there is no good property", async () => {
+        // Arrange
+        const level = await prisma.level.create({data : {name: "facile"}})
+        const body = { names: "mon nouveau level" };
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 422)
+
+    })
+
+    it("should return a 422 error if the type of the data is not correct", async () => {
+        // Arrange
+        const level = await prisma.level.create({data : {name: "facile"}})
+        const body = { name: 122 };
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 422)
+
+    })
+
 })
