@@ -137,4 +137,20 @@ describe("[POST] /api/levels", () => {
 
     })
 
+    it("should return a 422 error if there is no good property", async () => {
+        // Arrange
+        const body = { names: "mon nouveau level" };
+
+        // Act
+        const httpResponse = await fetch("http://localhost:7357/api/levels", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 422)
+
+    })
+
 });

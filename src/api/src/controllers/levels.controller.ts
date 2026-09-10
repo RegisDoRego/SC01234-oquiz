@@ -76,7 +76,15 @@ export async function createLevel(req: Request, res: Response) {
         res.status(201).json(createdLevel)
 
     } catch (error) {
-        console.error(error)
+
+        if(error instanceof z.ZodError) {
+            if(error.issues[0].code === "invalid_type") {
+                res.status(422).json({error: "You should use the required properties"})
+                return
+            }
+        }
+
+        // console.error(error)
         res.status(500).json(error)
     }
 
