@@ -13,8 +13,9 @@ on:
 jobs:
   run_client_tests:
     runs-on: ubuntu-latest
-    env:
-      HUSKY: 0
+    env: 
+      CI/CD: 1
+      
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -26,6 +27,21 @@ jobs:
 
       - name: Install dependencies
         run: npm install --prefix client
+
+      - name: Build client
+        run: npm run build --prefix client
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+
+      - name: install surge
+        run: npm install -g surge
+
+      - name: Deploy to Surge
+        uses: surge-sh/surge-action@v1
+        with:
+          project: ./client/dist
+          domain: ${{ secrets.SURGE_DOMAIN }}
+          token: ${{ secrets.SURGE_TOKEN }}
 
       - name: Run tests
         run: npm run test --prefix client
