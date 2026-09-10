@@ -75,7 +75,12 @@ export async function createLevel(req: Request, res: Response) {
 
         res.status(201).json(createdLevel)
 
-    } catch (error) {
+    } catch (error: any) {
+
+        if(error.code === "P2002") {
+            res.status(409).json({error: "Level already exist on database"})
+            return;
+        }
 
         // Documentation : https://zod.dev/basics#handling-errors
         if(error instanceof z.ZodError) {

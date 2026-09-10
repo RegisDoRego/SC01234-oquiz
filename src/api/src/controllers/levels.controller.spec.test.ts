@@ -169,4 +169,21 @@ describe("[POST] /api/levels", () => {
 
     })
 
+    it("should return a 409 error if there is already a level with the same name in the database", async () => {
+        // Arrange
+        const body = { name: "facile" };
+        await prisma.level.create({data: {name: "facile"}})
+
+        // Act
+        const httpResponse = await fetch("http://localhost:7357/api/levels", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 409)
+
+    })
+
 });
