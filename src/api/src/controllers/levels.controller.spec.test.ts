@@ -17,6 +17,28 @@ describe("[GET] /api/levels", () => {
         assert.strictEqual(body.length, 0)
     })
 
+    it("should return 2 levels if there is 2 levels on database", async () => {
+        // Arrange
+        const levels = await prisma.level.createManyAndReturn({
+            data: [
+                {name: "facile"},
+                {name: "difficile"}
+            ]
+        })
+
+        // Act
+        const httpResponse = await fetch("http://localhost:7357/api/levels")
+        const body = await httpResponse.json()
+
+        // Assert
+        // La longueur du tableau est bien de 2 même si les positions respective dans le tableau sont 0 et 1
+        assert.strictEqual(body.length, 2)
+        // On vérifie que les données récupérée sont bien celle que l'on a insérée
+        assert.strictEqual(body[0].name, levels[0].name)
+        assert.strictEqual(body[1].name, levels[1].name)
+
+    })
+
 })
 
 describe("[POST] /api/levels", () => {
