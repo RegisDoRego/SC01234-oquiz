@@ -306,4 +306,18 @@ describe("[DELETE] /api/levels/:id", () => {
         assert.strictEqual(httpResponse.status, 204)
 
     })
+
+    it("should throw a 404 error if level doesn't exist", async () => {
+        // Arrange
+        // Inutile de créer un level
+
+        // Act 
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/999`,{
+            method: "DELETE"
+        })
+
+        // Assert
+        // On va vérifier que la réponse à bien un statut 404
+        assert.strictEqual(httpResponse.status, 404)
+    })
 })

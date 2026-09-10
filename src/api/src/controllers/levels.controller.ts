@@ -154,14 +154,27 @@ export async function updateLevel(req: Request, res: Response) {
 
 export async function deleteLevel(req: Request, res: Response) {
 
-    // On récupère le paramètre
-    const id:number = Number(req.params.id)
+    try {
+        // On récupère le paramètre
+        const id:number = Number(req.params.id)
 
-    // On utilise prisma pour supprimer le level
-    const level = await prisma.level.delete({
-        where: {id}
-    })
+        // On utilise prisma pour supprimer le level
+        const level = await prisma.level.delete({
+            where: {id}
+        })
 
-    // On retourne le level supprimé
-    res.status(204).json(level)
+        // On retourne le level supprimé
+        res.status(204).json(level)
+    } catch (error: any) {
+
+        // Gestion de l'erreur en cas de niveau inexistant
+        if(error.code === "P2025") {
+            res.status(404).json({error: "Level doesn't exist"})
+            return
+        }
+
+        // On gère toutes les erreurs potentiels
+        res.status(500).json({error})
+    }
+
 }
