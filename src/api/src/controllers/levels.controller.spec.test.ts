@@ -39,6 +39,24 @@ describe("[GET] /api/levels", () => {
 
     })
 
+    it("should return all properties of levels", async () => {
+        // Arrange
+        // On crée un seul level, pas besoin d'en créer plus puisque ici on souhaite vérifier que nous avons toutes les propriétés
+        await prisma.level.create({
+            data: {name: "facile"}
+        })
+
+        // Act
+        const httpResponse = await fetch("http://localhost:7357/api/levels")
+        const body = await httpResponse.json()
+
+        // Assert
+        assert.ok(body[0].id)
+        assert.ok(body[0].name)
+        assert.ok(body[0].createdAt)
+        assert.ok(body[0].updatedAt)
+
+    })
 })
 
 describe("[POST] /api/levels", () => {
