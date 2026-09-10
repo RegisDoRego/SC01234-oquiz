@@ -17,8 +17,16 @@ export async function getAllLevels(req: Request, res: Response) {
     res.status(200).json(levels)
 }
 
-export function getLevel(req: Request, res: Response) {
-    res.status(200).json({message: "getLevel"})
+export async function getLevel(req: Request, res: Response) {
+
+    // On récupère le paramètre
+    const id:number = Number(req.params.id)
+
+    // Récupère un level depuis la BDD
+    const level:object | null = await prisma.level.findUnique({where: { id }})
+
+    // On retourne le level
+    res.status(200).json(level)
 }
 
 export async function createLevel(req: Request, res: Response) {
