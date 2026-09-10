@@ -2,7 +2,7 @@
 GET http://localhost:4000/api/levels
 
 ### Récupération d'un level par son ID
-GET http://localhost:4000/api/levels/1
+GET http://localhost:4000/api/levels/4
 
 ### Création d'un level
 POST http://localhost:4000/api/levels
@@ -13,11 +13,11 @@ Content-Type: application/json
 }
 
 ### Modification d'un level par son ID
-PATCH http://localhost:4000/api/levels/1
+PATCH http://localhost:4000/api/levels/4
 Content-Type: application/json
 
 {
-    "name": ""
+    "name": "Hardcore"
 }
 
 ### Suppression d'un level par son ID
