@@ -98,32 +98,44 @@ export async function createLevel(req: Request, res: Response) {
 
 export async function updateLevel(req: Request, res: Response) {
 
-    // On récupère le body
-    const name:string = req.body.name
+    try {
+        // On récupère le body
+            const name:string = req.body.name
 
-    // On récupère le paramètre id
-    const id:number = Number(req.params.id)
+            // On récupère le paramètre id
+            const id:number = Number(req.params.id)
 
-    // On crée un Schéma Zod
-        const Level = z.object({
-            // On vérifie que le name est bien une string avec au minimum 1 caractère
-            name: z.string().min(1)
-        });
+            // On crée un Schéma Zod
+                const Level = z.object({
+                    // On vérifie que le name est bien une string avec au minimum 1 caractère
+                    name: z.string().min(1)
+                });
 
-    // On vérifie que le body colle à ce Schema
-    // { name } est l'équivalent de { name: name }
-    const data:object = Level.parse({name});
+            // On vérifie que le body colle à ce Schema
+            // { name } est l'équivalent de { name: name }
+            const data:object = Level.parse({name});
 
-    // On modifie la valeur du level
-    // { data } est l'équivalent de { data: data }
-    // { id } est l'équivalent de { id: id }
-    const level = await prisma.level.update({
-        where: {id},
-        data
-    })
+            // On modifie la valeur du level
+            // { data } est l'équivalent de { data: data }
+            // { id } est l'équivalent de { id: id }
+            const level = await prisma.level.update({
+                where: {id},
+                data
+            })
 
-    // On retourne le level modifier
-    res.status(200).json(level)
+            // On retourne le level modifier
+            res.status(200).json(level)
+    } catch (error: any) {
+
+        // Gestion de l'erreur en cas de niveau inexistant
+        if(error.code === "P2025") {
+            res.status(404).json({error: "Level doesn't exist"})
+            return
+        }
+
+        res.status(500).json({error})
+    }
+    
 }
 
 export async function deleteLevel(req: Request, res: Response) {

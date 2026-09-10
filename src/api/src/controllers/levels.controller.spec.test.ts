@@ -213,4 +213,19 @@ describe("[PATCH] /api/levels/:id", () => {
         assert.ok(updatedLevel.updatedAt)
 
     })
+
+    it("should return a 404 error if the level doesn't exist", async () => {
+        // Arrange
+        const body = {name: "facile"}
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/999`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 404)
+    })
 })
