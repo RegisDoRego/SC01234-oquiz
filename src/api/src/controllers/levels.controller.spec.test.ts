@@ -297,6 +297,8 @@ describe("[DELETE] /api/levels/:id", () => {
             method: "DELETE"
         })
         
+        // J'utilise prisma pour m'assurer que mon level a bien disparu de la BDD
+        // C'est pour confirmer que la route a bien fait son travail
         const element = await prisma.level.findUnique({
             where: {id: level.id}
         })
