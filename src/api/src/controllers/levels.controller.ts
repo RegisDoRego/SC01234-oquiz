@@ -8,6 +8,14 @@ import { prisma } from "../models/index.ts";
 // CF : https://zod.dev
 import * as z from "zod";
 
+export function getAllLevels(req: Request, res: Response) {
+    res.status(200).json({message: "getAllLevels"})
+}
+
+export function getLevel(req: Request, res: Response) {
+    res.status(200).json({message: "getLevel"})
+}
+
 export async function createLevel(req: Request, res: Response) {
 
     try {
@@ -29,4 +37,12 @@ export async function createLevel(req: Request, res: Response) {
         res.status(500).json(error)
     }
 
+}
+
+export function updateLevel(req: Request, res: Response) {
+    res.status(200).json({message: "updateLevel"})
+}
+
+export function deleteLevel(req: Request, res: Response) {
+    res.status(200).json({message: "deleteLevel"})
 }
