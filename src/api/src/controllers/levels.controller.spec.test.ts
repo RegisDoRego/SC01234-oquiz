@@ -99,6 +99,7 @@ describe("[GET] /api/levels/:id", () => {
 })
 
 describe("[POST] /api/levels", () => {
+
     it("should create a level in the database", async () => {
         // Arrange
         const body = { name: "mon nouveau level" };
@@ -113,6 +114,27 @@ describe("[POST] /api/levels", () => {
         // Assert
         const createdLevel = await prisma.level.findFirst({ where: { name: "mon nouveau level" } });
         assert.ok(createdLevel);
+        assert.strictEqual(createdLevel.name, body.name)
     });
+
+    it("should return level with the expected properties (id, name, createdAt, updatedAt)", async () => {
+        // Arrange
+        const body = { name: "mon nouveau level" };
+
+        // Act
+        await fetch("http://localhost:7357/api/levels", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        const createdLevel = await prisma.level.findFirst({ where: { name: "mon nouveau level" } });
+        assert.ok(createdLevel?.id)
+        assert.ok(createdLevel?.name)
+        assert.ok(createdLevel?.createdAt)
+        assert.ok(createdLevel?.updatedAt)
+
+    })
 
 });

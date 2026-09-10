@@ -38,7 +38,13 @@ export async function getLevel(req: Request, res: Response) {
         // Gestion de l'erreur en cas d'élément non trouvé
         // Si vous renvoyez avec res quelque chose, alors, la suite de la fonction n'est pas lu !
         if (level === null) {
+
             res.status(404).json({error: "No level found"})
+
+            // Le return permet d'arreter la fonction ici.
+            // Si on ne le met pas, la ligne d'après sera lu également.
+            return;
+            
         }
 
         // On retourne le level
