@@ -78,13 +78,72 @@ export async function createLevel(req: Request, res: Response) {
         const data = Level.parse(req.body);
 
         // On insère en BDD notre donnée
+        // { data } est l'équivalent de { data: data }
         const createdLevel = await prisma.level.create({ data })
 
         res.status(201).json(createdLevel)
 
-    } catch (error) {
-        console.error(error)
+    } catch (error: any) {
+
+        if(error.code === "P2002") {
+            res.status(409).json({error: "Level already exist on database"})
+            return;
+        }
+
+        // Documentation : https://zod.dev/basics#handling-errors
+        if(error instanceof z.ZodError) {
+            if(error.issues[0].code === "invalid_type") {
+                res.status(422).json({error: "You should use the required properties"})
+                return
+            }
+        }
+
+        // console.error(error)
         res.status(500).json(error)
     }
 
+}
+
+export async function updateLevel(req: Request, res: Response) {
+
+    // On récupère le body
+    const name:string = req.body.name
+
+    // On récupère le paramètre id
+    const id:number = Number(req.params.id)
+
+    // On crée un Schéma Zod
+        const Level = z.object({
+            // On vérifie que le name est bien une string avec au minimum 1 caractère
+            name: z.string().min(1)
+        });
+
+    // On vérifie que le body colle à ce Schema
+    // { name } est l'équivalent de { name: name }
+    const data:object = Level.parse({name});
+
+    // On modifie la valeur du level
+    // { data } est l'équivalent de { data: data }
+    // { id } est l'équivalent de { id: id }
+    const level = await prisma.level.update({
+        where: {id},
+        data
+    })
+
+    // On retourne le level modifier
+    res.status(200).json(level)
+}
+
+export async function deleteLevel(req: Request, res: Response) {
+
+    // On récupère le paramètre
+    const id:number = Number(req.params.id)
+
+    // On utilise prisma pour supprimer le level
+    const level = await prisma.level.delete({
+        where: {id}
+    })
+
+    // On retourne le level supprimé
+    res.status(200).json(level)
 }
