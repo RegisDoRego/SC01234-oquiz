@@ -1,1 +1,2 @@
 npm run test:spec --prefix ./src/api
+npm run test:unit --prefix ./src/api
