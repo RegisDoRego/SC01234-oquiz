@@ -8,8 +8,13 @@ import { prisma } from "../models/index.ts";
 // CF : https://zod.dev
 import * as z from "zod";
 
-export function getAllLevels(req: Request, res: Response) {
-    res.status(200).json({message: "getAllLevels"})
+export async function getAllLevels(req: Request, res: Response) {
+
+    // Récupérer tous les levels depuis la BDD
+    const levels:Array<object> = await prisma.level.findMany();
+
+    // On retourne les levels
+    res.status(200).json(levels)
 }
 
 export function getLevel(req: Request, res: Response) {
