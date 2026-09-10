@@ -1,27 +1,8 @@
 {
-  "name": "sc01234-oquiz-regisdorego",
-  "version": "1.0.0",
-  "description": "- [Cours et conceptions](./docs/) - [Planning du bloc C](./docs/cours/programme-bloc-C.md) - [REAC & RE - CDA](./docs/cours/programme-TP.md)",
-  "homepage": "https://github.com/O-clock-Kyoto/SC01234-oquiz-RegisDoRego#readme",
-  "bugs": {
-    "url": "https://github.com/O-clock-Kyoto/SC01234-oquiz-RegisDoRego/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/O-clock-Kyoto/SC01234-oquiz-RegisDoRego.git"
-  },
-  "license": "ISC",
-  "author": "",
-  "type": "commonjs",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "prepare": "husky"
-  },
   "devDependencies": {
     "husky": "^9.1.7"
+  },
+  "scripts": {
+    "prepare": "husky"
   }
 }
