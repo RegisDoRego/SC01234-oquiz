@@ -284,3 +284,26 @@ describe("[PATCH] /api/levels/:id", () => {
     })
 
 })
+
+describe("[DELETE] /api/levels/:id", () => {
+    it("should delete the selected level throw a 204", async () => {
+        // Arrange
+        // Je crée un niveau
+        const level = await prisma.level.create({data: {name: "difficile"}})
+
+        // Act
+        // Je tente de supprimer ce niveau
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`,{
+            method: "DELETE"
+        })
+        
+        const element = await prisma.level.findUnique({
+            where: {id: level.id}
+        })
+
+        // Assert
+        assert.strictEqual(element, null)
+        assert.strictEqual(httpResponse.status, 204)
+
+    })
+})

@@ -163,5 +163,5 @@ export async function deleteLevel(req: Request, res: Response) {
     })
 
     // On retourne le level supprimé
-    res.status(200).json(level)
+    res.status(204).json(level)
 }
