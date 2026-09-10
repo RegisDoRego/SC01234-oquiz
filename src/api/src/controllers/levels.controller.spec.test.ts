@@ -85,6 +85,17 @@ describe("[GET] /api/levels/:id", () => {
 
     })
 
+    it("should return a 404 error if the level doesn't exist", async () => {
+        // Arrange
+        // Nous n'avons rien à faire ici
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/999`)
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 404)
+    })
+
 })
 
 describe("[POST] /api/levels", () => {

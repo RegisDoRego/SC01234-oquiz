@@ -27,14 +27,29 @@ export async function getAllLevels(req: Request, res: Response) {
 
 export async function getLevel(req: Request, res: Response) {
 
-    // On récupère le paramètre
-    const id:number = Number(req.params.id)
+    try {
 
-    // Récupère un level depuis la BDD
-    const level:object | null = await prisma.level.findUnique({where: { id }})
+        // On récupère le paramètre
+        const id:number = Number(req.params.id)
 
-    // On retourne le level
-    res.status(200).json(level)
+        // Récupère un level depuis la BDD
+        const level:object | null = await prisma.level.findUnique({where: { id }})
+
+        // Gestion de l'erreur en cas d'élément non trouvé
+        // Si vous renvoyez avec res quelque chose, alors, la suite de la fonction n'est pas lu !
+        if (level === null) {
+            res.status(404).json({error: "No level found"})
+        }
+
+        // On retourne le level
+        res.status(200).json(level)
+
+    } catch(error) {
+
+        res.status(500).json({error})
+
+    }
+
 }
 
 export async function createLevel(req: Request, res: Response) {
