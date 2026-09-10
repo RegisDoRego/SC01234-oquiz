@@ -187,3 +187,30 @@ describe("[POST] /api/levels", () => {
     })
 
 });
+
+describe("[PATCH] /api/levels/:id", () => {
+    it("should return an updated level with correct properties", async () => {
+        // Arrange
+        const level = await prisma.level.create({data: {name: "faciles"}})
+        const body = { name: "facile" };
+        
+        console.log(level.id)
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+        const updatedLevel = await httpResponse.json()
+        // Assert
+        // On vérifie que le level existe
+        assert.ok(updatedLevel)
+
+        // On vérifie que les bonnes propriétés sont présente
+        assert.ok(updatedLevel.id)
+        assert.ok(updatedLevel.name)
+        assert.ok(updatedLevel.createdAt)
+        assert.ok(updatedLevel.updatedAt)
+
+    })
+})
