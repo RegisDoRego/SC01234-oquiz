@@ -189,6 +189,7 @@ describe("[POST] /api/levels", () => {
 });
 
 describe("[PATCH] /api/levels/:id", () => {
+
     it("should return an updated level with correct properties", async () => {
         // Arrange
         const level = await prisma.level.create({data: {name: "faciles"}})
@@ -212,5 +213,113 @@ describe("[PATCH] /api/levels/:id", () => {
         assert.ok(updatedLevel.createdAt)
         assert.ok(updatedLevel.updatedAt)
 
+    })
+
+    it("should return a 404 error if the level doesn't exist", async () => {
+        // Arrange
+        const body = {name: "facile"}
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/999`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 404)
+    })
+
+    it("should return a 422 error if there is no good property", async () => {
+        // Arrange
+        const level = await prisma.level.create({data : {name: "facile"}})
+        const body = { names: "mon nouveau level" };
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 422)
+
+    })
+
+    it("should return a 422 error if the type of the data is not correct", async () => {
+        // Arrange
+        const level = await prisma.level.create({data : {name: "facile"}})
+        const body = { name: 122 };
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 422)
+
+    })
+
+    it("should return a 409 error if there is already a level with the same name in the database", async () => {
+        // Arrange
+        // Ici on crée 2 valeur en BDD, une qui va servir à être modifiée et l'autre qui servira de valeur pour éviter le doublon et déclencher l'erreur
+        const body = { name: "facile" };
+        await prisma.level.create({data: {name: "facile"}})
+        const level = await prisma.level.create({data: {name: "difficile"}})
+
+        // Act
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`, {
+            method: "PATCH",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 409)
+
+    })
+
+})
+
+describe("[DELETE] /api/levels/:id", () => {
+    it("should delete the selected level throw a 204", async () => {
+        // Arrange
+        // Je crée un niveau
+        const level = await prisma.level.create({data: {name: "difficile"}})
+
+        // Act
+        // Je tente de supprimer ce niveau
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/${level.id}`,{
+            method: "DELETE"
+        })
+        
+        // J'utilise prisma pour m'assurer que mon level a bien disparu de la BDD
+        // C'est pour confirmer que la route a bien fait son travail
+        const element = await prisma.level.findUnique({
+            where: {id: level.id}
+        })
+
+        // Assert
+        assert.strictEqual(element, null)
+        assert.strictEqual(httpResponse.status, 204)
+
+    })
+
+    it("should throw a 404 error if level doesn't exist", async () => {
+        // Arrange
+        // Inutile de créer un level
+
+        // Act 
+        const httpResponse = await fetch(`http://localhost:7357/api/levels/999`,{
+            method: "DELETE"
+        })
+
+        // Assert
+        // On va vérifier que la réponse à bien un statut 404
+        assert.strictEqual(httpResponse.status, 404)
     })
 })
