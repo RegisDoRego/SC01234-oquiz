@@ -83,6 +83,16 @@ export async function updateLevel(req: Request, res: Response) {
     res.status(200).json(level)
 }
 
-export function deleteLevel(req: Request, res: Response) {
-    res.status(200).json({message: "deleteLevel"})
+export async function deleteLevel(req: Request, res: Response) {
+
+    // On récupère le paramètre
+    const id:number = Number(req.params.id)
+
+    // On utilise prisma pour supprimer le level
+    const level = await prisma.level.delete({
+        where: {id}
+    })
+
+    // On retourne le level supprimé
+    res.status(200).json(level)
 }
