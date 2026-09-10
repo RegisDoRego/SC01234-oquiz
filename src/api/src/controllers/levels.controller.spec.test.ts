@@ -153,4 +153,20 @@ describe("[POST] /api/levels", () => {
 
     })
 
+    it("should return a 422 error if the type of the data is not correct", async () => {
+        // Arrange
+        const body = { name: 122 };
+
+        // Act
+        const httpResponse = await fetch("http://localhost:7357/api/levels", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        })
+
+        // Assert
+        assert.strictEqual(httpResponse.status, 422)
+
+    })
+
 });

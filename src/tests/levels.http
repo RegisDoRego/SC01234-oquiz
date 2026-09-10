@@ -9,7 +9,7 @@ POST http://localhost:4000/api/levels
 Content-Type: application/json
 
 {
-    "names": "hardcore"
+    "name": 122
 }
 
 ### Modification d'un level par son ID
