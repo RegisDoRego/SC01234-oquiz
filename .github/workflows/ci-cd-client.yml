@@ -1,47 +1,55 @@
-name: Run integration tests on Client
+# Fichier à placer dans `.github/workflows`
 
+# Nom du workflow
+name: Deploy client build on Surge.sh
+
+# Événement déclencheur
 on:
   push:
     branches:
       - main
-      - master
-  pull_request:
-    branches:
-      - main
-      - master
 
+# Jobs à exécuter
 jobs:
-  run_client_tests:
-    runs-on: ubuntu-latest
-    env: 
-      CI/CD: 1
-      
+  # Nom du job
+  deploy_client_on_surge:
+    # Runner sur lequel le job va s'exécuter
+    runs-on: ubuntu-latest # Utilise la dernière version d'Ubuntu fournie par GitHub, vient avec Docker installé
+
+    # Précise dans quel environnement trouver les variables et secrets
+    environment: CI/CD
+
+    # Étapes du job
     steps:
+      # Récupérer le code du dépôt (action officielle)
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6 # v6 est la version actuelle, vérifier la dernière
 
-      - name: Install Node 22
-        uses: actions/setup-node@v4
+      # Mettre en place Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '22' # Spécifie la version de Node.js
 
+      # Installer les dépendances (commande shell)
       - name: Install dependencies
-        run: npm install --prefix client
+        run: npm install --prefix src/client
 
-      - name: Build client
-        run: npm run build --prefix client
-        env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
-
-      - name: install surge
-        run: npm install -g surge
-
-      - name: Deploy to Surge
-        uses: surge-sh/surge-action@v1
-        with:
-          project: ./client/dist
-          domain: ${{ secrets.SURGE_DOMAIN }}
-          token: ${{ secrets.SURGE_TOKEN }}
-
+      # Exécuter les tests
       - name: Run tests
-        run: npm run test --prefix client
+        run: npm run test --prefix src/client
+
+      # Build front
+      - name: Build front
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: npm run build --prefix src/client
+      
+      # Installer surge
+      - name: Install Surge CLI
+        run: npm install --global surge
+
+      # Déployer le code buildé
+      - name: Deploy build
+        run: surge --project ./src/client/dist --domain ${{ vars.SURGE_DOMAIN }} --token ${{ secrets.SURGE_TOKEN }}
+
