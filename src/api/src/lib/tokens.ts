@@ -3,6 +3,23 @@ import { User } from "../../generated/prisma/client.ts";
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 
+export const SameSite = {
+  // strict : autorise l'envois du cookie uniquement depuis le même site que l'API pour tout type de requêtes (GET, POST, PATCH, PUT, DELETE)
+  // pratique si l'API et le FRONT sont sur le même site
+  Strict: "strict",
+
+  // lax : mode strict + autorise l'envoi du cookie depuis d'autres sites que l'API, mais uniquement pour des liens GET
+  // pratique pour récupérer du contenu de l'API depuis un autre site
+  Lax: "lax",
+
+  // none : autorise l'envoi du cookie depuis d'autres sites que l'API pour tout type de requête
+  // pratique si le front et l'API ne sont pas sur le même site
+  // attention, dans ce cas le navigateur exige aussi le protocole HTTPS pour le partage du cookie
+  // https://httpwg.org/http-extensions/draft-ietf-httpbis-rfc6265bis.html#section-5.7
+  None: "none",
+} as const;
+export type SameSiteType = (typeof SameSite)[keyof typeof SameSite];
+
 // définition générique des données d'un token
 export interface Token {
   name: string; // accessToken ou refreshToken
@@ -17,7 +34,7 @@ export interface Cookie {
     // instructions pour le navigateur (attributs définis par les spec des cookies : https://httpwg.org/http-extensions/draft-ietf-httpbis-rfc6265bis.html)
     httpOnly: boolean; // true : non accessible aux script JS, seul le navigateur y a accès
     maxAge: number; // durée de conservation du cookie en ms --> supprime le cookie passé ce délais --> attention, ce delais porte sur le cookie, pas le token qu'il contient !
-    sameSite: string; // Valeurs autorisées : "strict", "lax" ou "none"
+    sameSite: SameSiteType; // Valeurs autorisées : "strict", "lax" ou "none"
     secure: boolean; // renvois ce cookie uniquement en HTTPS (exception pour localhost en HTTP --> pratique pour les tests ;)
     path: string; // endpoint où renvoyer le cookie "/" --> racine de l'API  ou "/api/auth/refresh" --> uniquement la route refresh de l'API
   };
@@ -28,6 +45,27 @@ export interface AuthenticationCookies {
   accessCookie: Cookie;
   refreshCookie: Cookie;
 }
+
+// créer les deux coockies à rencoyer dans la résponse 
+export async function generateAuthenticationCookies(user: User): Promise<AuthenticationCookies> {
+  // calcul du accessToken
+  const accessToken: Token = generateAccessToken(user);
+
+  // cookie de transport pour l'accessToken
+  const accessCookie: Cookie = newAccessCookie(accessToken);
+
+  // calcul du refreshToken
+  const refreshToken: Token = generateRefreshToken();
+
+  // cookie de transport pour le refreshToken
+  const refreshCookie: Cookie = newRefreshCookie(refreshToken);
+
+  return {
+    accessCookie,
+    refreshCookie,
+  };
+}
+
 
 // créer un token JWT qui contient le user id et une date d'expiration d'une heure
 function generateAccessToken(user: User): Token {
@@ -58,7 +96,7 @@ export function newAccessCookie(token: Token): Cookie {
     options: {
       httpOnly: true,
       maxAge: token.expiresInMS, // même durée du vie que le token
-      sameSite: "none",
+      sameSite: SameSite.None,
       secure: true, // obligatoire avec sameSite: "none"
       path: "/", // renvoi le cookie pour tous les endpoints sous la racine /
     },
@@ -92,7 +130,7 @@ export function newRefreshCookie(token: Token): Cookie {
     options: {
       httpOnly: true,
       maxAge: token.expiresInMS, // même durée du vie que le token
-      sameSite: "none",
+      sameSite: SameSite.None,
       secure: true, // obligatoire avec sameSite: "none"
       path: "/api/auth/refresh", // renvoi le cookie uniquement pour le endpoint /api/auth/refresh
     },
