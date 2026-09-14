@@ -1,9 +1,9 @@
-import type { Request, Response } from "express";
-import { prisma } from "../models/index.ts";
-import z from 'zod';
-import { isValidPassword } from '../lib/validators.ts';
 import argon2 from "argon2";
+import type { Request, Response } from "express";
+import z from 'zod';
 import * as libTokens from "../lib/tokens.ts";
+import { isValidPassword } from '../lib/validators.ts';
+import { prisma } from "../models/index.ts";
 
 export async function register(req: Request, res: Response) {
 
@@ -75,19 +75,15 @@ export async function login(req: Request, res: Response) {
 
   // searchedUser.password --> mot de passe hashé et stocké dans la BDD
   // password --> mot de passe en clair reçu du body
-  if ( !await argon2.verify(searchedUser.password, password)) {
+  if (!await argon2.verify(searchedUser.password, password)) {
     throw new Error("Password invalid");
-  } 
-  
+  }
+
   // générer lea tokens
   const cookies = await libTokens.generateAuthenticationCookies(searchedUser);
 
-  // la fonction res.cookie prend 3 arguments :
-  // - nom du cookie : string
-  // - contenu du cookie : string
-  // - options : objet JS
-  res.cookie(cookies.accessCookie.token.name, cookies.accessCookie.token.content, cookies.accessCookie.options);
-  res.cookie(cookies.refreshCookie.token.name, cookies.refreshCookie.token.content, cookies.refreshCookie.options);
+  libTokens.registerCookieInResponse(res, cookies.accessCookie);
+  libTokens.registerCookieInResponse(res, cookies.accessCookie);
 
   res.status(200).json({ message: "success" });
 }

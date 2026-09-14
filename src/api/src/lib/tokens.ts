@@ -1,8 +1,21 @@
-import { config } from "../../config.ts";
-import { User } from "../../generated/prisma/client.ts";
-import crypto from "node:crypto";
+import type { Response } from "express";
 import jwt from "jsonwebtoken";
+import crypto from "node:crypto";
+import { config } from "../../config.ts";
+import type { User } from "../../generated/prisma/client.ts";
 
+// configuration de l'attribut "sameSite" pour les cookies
+// sameSite indique au navigateur depuis quel site il peut renvoyer le cookie vers l'API
+// il définit les autorisations d'envoi du cookie selon le site à l'origine de la requête
+// ---
+// Exemple : l'API est sur le domaine A.com et fournit un cookie. Le cookie appartient au domaine A.com
+// le front est sur le domaine B.com est envoie des requêtes vers l'API (A.com)
+// sameSite indique si le navigateur a le droit d'envoyer le cookie depuis le domaine B.com vers l'API sur A.com
+// --
+// ici un site correspond au protocole (HTTP ou HTTPS) + le nom de domaine
+// https://front.example.com et https://api.example.com --> mêmes sites
+// https://example.com et http://example.com --> protocoles différents --> sites différents
+// https://front.example.com et https://autre.com --> domaines différents --> sites différents
 export const SameSite = {
   // strict : autorise l'envois du cookie uniquement depuis le même site que l'API pour tout type de requêtes (GET, POST, PATCH, PUT, DELETE)
   // pratique si l'API et le FRONT sont sur le même site
@@ -135,4 +148,12 @@ export function newRefreshCookie(token: Token): Cookie {
       path: "/api/auth/refresh", // renvoi le cookie uniquement pour le endpoint /api/auth/refresh
     },
   };
+}
+
+export function registerCookieInResponse(res: Response, cookie: Cookie): void {
+  // la fonction res.cookie prend 3 arguments :
+  // - nom du cookie : string
+  // - valeur du cookie : string
+  // - options : objet JS
+  res.cookie(cookie.token.name, cookie.token.content, cookie.options);
 }
