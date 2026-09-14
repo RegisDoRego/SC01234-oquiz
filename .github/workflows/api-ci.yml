@@ -32,11 +32,11 @@ jobs:
     steps:
       # Récupérer le code du dépôt et on le place dans le runner (action officiel) (c'est une copie)
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # Mettre en place Node.js
       - name: Install Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22' # Spécifie la version de Node.js
 
