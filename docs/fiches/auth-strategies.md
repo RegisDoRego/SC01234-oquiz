@@ -135,7 +135,7 @@ Ajout d’un second facteur : code SMS, e-mail, application TOTP (Google Authent
 **Inconvénients :**
 
 * Moins fluide pour l’utilisateur
-* Nécessite gestion du timing et des OTP
+* Nécessite gestion du timing et des OTP (One Time Password)
 
 ---
 

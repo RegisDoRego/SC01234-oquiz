@@ -3,6 +3,9 @@
 </header>
 
 <main>
+
+  <h1>Salut les Kyotos</h1>
+
   <p>Nous sommes le {toReadableDate(new Date())}</p>
 
   {#if isLoading}

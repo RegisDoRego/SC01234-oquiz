@@ -1,6 +1,6 @@
 # JSON Web Token
 
-Un jeton JWT (JSON Web Token) est un standard ouvert (RFC 7519) utilisé pour échanger des informations de manière sécurisée entre deux parties (typiquement un client et un serveur). Ces informations sont encapsulées dans un format compact et autoportant, souvent utilisé pour l'authentification et l'autorisation dans des applications web.
+Un jeton JWT (JSON Web Token) est un standard ouvert ([RFC 7519](https://www.rfc-editor.org/info/rfc7519/)) utilisé pour échanger des informations de manière sécurisée entre deux parties (typiquement un client et un serveur). Ces informations sont encapsulées dans un format compact et autoportant, souvent utilisé pour l'authentification et l'autorisation dans des applications web.
 
 ## Structure d’un JWT
 
