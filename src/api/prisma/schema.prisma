@@ -5,8 +5,9 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider        = "prisma-client"
+  output          = "../generated/prisma"
+  previewFeatures = ["partialIndexes"] // pour ajouter des contraintes qui portent sur plusieurs colonnes à la fois
 }
 
 datasource db {
@@ -20,19 +21,40 @@ model User {
   lastname  String @db.VarChar(128)
   password  String @db.VarChar(256)
 
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  
+  refreshToken RefreshToken[] // référence inverse vers RefreshToken
 
   @@map("user")
 }
 
 model Level {
-  id        Int    @id @default(autoincrement())
-  
-  name  String @db.VarChar(50) @unique
+  id Int @id @default(autoincrement())
+
+  name String @unique @db.VarChar(50)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("level")
+}
+
+// 1 RefreshToken référence 1 User
+// 1 User possède 0 ou 1 RefreshToken
+model RefreshToken {
+  id Int @id @default(autoincrement())
+
+  tokenHash String  @unique // on ne stock pas les token en clair !
+  consumed  Boolean @default(false) // token utilisé ou pas
+
+  // relation : https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations/relation-mode
+  user_id Int // foreign key
+  user    User @relation(fields: [user_id], references: [id]) // Alias vers User
+
+  issued_at  DateTime @default(now())
+  expires_at DateTime
+
+  @@unique([user_id], where: { consumed: false }) // contrainte unique sur [user_id + consumed: false] --> un seul token valide par utilisateur
+  @@map("refresh_token")
 }

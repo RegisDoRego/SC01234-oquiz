@@ -8,6 +8,7 @@ export class HttpClientError extends Error {
     this.status = status;
   }
 }
+
 export class BadRequestError extends HttpClientError {
   constructor(message: string) {
     super(message, { status: 400 });

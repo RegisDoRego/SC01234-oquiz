@@ -2,7 +2,7 @@ import type { Response } from "express";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { config } from "../../config.ts";
-import type { User } from "../../generated/prisma/client.ts";
+import type { Prisma, User, RefeshToken } from "../../generated/prisma/client.ts";
 
 // configuration de l'attribut "sameSite" pour les cookies
 // sameSite indique au navigateur depuis quel site il peut renvoyer le cookie vers l'API
@@ -33,16 +33,24 @@ export const SameSite = {
 } as const;
 export type SameSiteType = (typeof SameSite)[keyof typeof SameSite];
 
+
+
 // définition générique des données d'un token
+// interface --> classe sans fonction
 export interface Token {
   name: string; // accessToken ou refreshToken
   content: string; // string JWT ou une string aléatoire pour le refreshToken
   expiresInMS: number; // date d'expiration du token
 }
 
+
+
 // définition générique des données d'un cookie
+// interface --> classe sans fonction
 export interface Cookie {
+
   token: Token; // interface token définie plus haut
+  
   options: {
     // instructions pour le navigateur (attributs définis par les spec des cookies : https://httpwg.org/http-extensions/draft-ietf-httpbis-rfc6265bis.html)
     httpOnly: boolean; // true : non accessible aux script JS, seul le navigateur y a accès
@@ -52,6 +60,8 @@ export interface Cookie {
     path: string; // endpoint où renvoyer le cookie "/" --> racine de l'API  ou "/api/auth/refresh" --> uniquement la route refresh de l'API
   };
 }
+
+
 
 // structure géénrique qui contient mes deux cookies à renvoyer au navigateur 
 export interface AuthenticationCookies {
@@ -109,7 +119,7 @@ export function newAccessCookie(token: Token): Cookie {
     options: {
       httpOnly: true,
       maxAge: token.expiresInMS, // même durée du vie que le token
-      sameSite: SameSite.None,
+      sameSite: SameSite.None, // FIXME attention, none : accessCookie peut être partagé avec n'importe quel autre site
       secure: true, // obligatoire avec sameSite: "none"
       path: "/", // renvoi le cookie pour tous les endpoints sous la racine /
     },
@@ -150,10 +160,65 @@ export function newRefreshCookie(token: Token): Cookie {
   };
 }
 
-export function registerCookieInResponse(res: Response, cookie: Cookie): void {
+export function insertCookieInResponse(res: Response, cookie: Cookie): void {
   // la fonction res.cookie prend 3 arguments :
   // - nom du cookie : string
   // - valeur du cookie : string
   // - options : objet JS
   res.cookie(cookie.token.name, cookie.token.content, cookie.options);
+}
+
+// consomme les token d'un user_id
+export async function revokeAllUserRefreshTokensInTx(tx: Prisma.TransactionClient, userId: number): Promise<void> {
+
+  // exécute la requete UPDATE sur la transaction passée en argument
+  // cherche le user_id qui a un consummed à false, et le passe à true
+  await tx.refreshToken.updateMany({
+    where: {
+      user_id: userId,
+      consumed: false
+    },
+    data: {
+      consumed: true,
+    }
+  });
+}
+
+// supprime les token consommé et expirés d'un user_id
+export async function clearUserRefreshTokenInTx(tx: Prisma.TransactionClient, userId: number): Promise<void> {
+
+  const now = new Date();
+  // requete DELETE dans la transaction
+  // supprime tous les token de l'user_id qui sont consommés et la date d'expiration inférieur à now
+  await tx.refreshToken.deleteMany({
+    where: {
+      user_id: userId,
+      consumed: true,
+      expires_at: { lt: now } // lt --> less than
+    }
+  });
+}
+
+// enregistre un token pour user_id
+// la création se fait dans une transaction : argument tx
+export async function createRefreshTokenInTx(tx: Prisma.TransactionClient, userId: number, token: Token): Promise<void> {
+
+  // crée un noouveau refresh token pour le user_id avec le hash du token et sa date d'expiration
+  await tx.refreshToken.create({
+    data: {
+      user_id: userId,
+      tokenHash: getTokenHash(token.content),
+      expires_at: new Date(Date.now() + token.expiresInMS),
+    },
+  });
+}
+
+export function getTokenHash(token: string): string {
+  // ici, pour des refresh token on utilise l'algorithme sha512
+  // l'algorithme est rapide et déterministe : une même source porduit toujours le même hash
+  // sauf que : les token sont des strings aléatoires de 256 octects et renouvelés très régulièrement
+  // la taille des token + leur valeur aléatoire + leur courte durée de vie rend impossible l'exploitation des hash s'ils sont volés
+  // un attanquant ne pas essayer par brut force toutes les combinaisons possible de token
+  // FIXME cette constatation est valable en 2026
+  return crypto.createHash("sha512").update(token).digest("hex");
 }

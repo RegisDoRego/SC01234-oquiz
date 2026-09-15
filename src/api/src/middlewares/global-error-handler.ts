@@ -28,7 +28,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
   }
 
   // 3) Erreurs HttpClientError (../lib/errors.ts)
-  // Gère tous les HttpClientError
+  // Gère tous les HttpClientError --> attrape toutes les classes filles de HttClientError
   // - ex : throw new NotFoundError()
   // - ex : throw new ConflictError()
   if (error instanceof HttpClientError) {

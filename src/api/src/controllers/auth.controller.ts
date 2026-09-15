@@ -1,10 +1,10 @@
 import argon2 from "argon2";
 import type { Request, Response } from "express";
 import z from 'zod';
+import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.ts";
 import * as libTokens from "../lib/tokens.ts";
 import { isValidPassword } from '../lib/validators.ts';
 import { prisma } from "../models/index.ts";
-import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.ts";
 
 export async function register(req: Request, res: Response) {
 
@@ -80,11 +80,24 @@ export async function login(req: Request, res: Response) {
     throw new UnauthorizedError("Password invalid");
   }
 
-  // générer lea tokens
+  // générer les tokens avec leurs cookies
   const cookies = await libTokens.generateAuthenticationCookies(searchedUser);
 
-  libTokens.registerCookieInResponse(res, cookies.accessCookie);
-  libTokens.registerCookieInResponse(res, cookies.refreshCookie);
+  // début d'une transaction pour gérer les token stockés en BDD
+  await prisma.$transaction(async (tx) => {
+    // 1. revoquer tous les tokens de l'utilisateur
+    await libTokens.revokeAllUserRefreshTokensInTx(tx, searchedUser.id);
+
+    // nettoyage : supprime tous les token consommés (consumed true) et expirés de l'utilisateur
+    await libTokens.clearUserRefreshTokenInTx(tx, searchedUser.id);
+
+    // 2. créer un nouveau token valide (consumed false)
+    // la contrainte unique sur [user_id + consumed: false] garanti qu'un utilisateur a un seul token valide
+    await libTokens.createRefreshTokenInTx(tx, searchedUser.id, cookies.refreshCookie.token);
+  });
+
+  libTokens.insertCookieInResponse(res, cookies.accessCookie);
+  libTokens.insertCookieInResponse(res, cookies.refreshCookie);
 
   res.status(200).json({ message: "success" });
 }
