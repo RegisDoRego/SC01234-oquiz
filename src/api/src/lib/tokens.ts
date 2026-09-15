@@ -2,8 +2,11 @@ import type { Response } from "express";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { config } from "../../config.ts";
-import type { Prisma, User, RefeshToken } from "../../generated/prisma/client.ts";
+import type { Prisma, User, RefreshToken } from "../../generated/prisma/client.ts";
 
+// -------------------------------- 
+// SameSite config
+// -------------------------------- 
 // configuration de l'attribut "sameSite" pour les cookies
 // sameSite indique au navigateur depuis quel site il peut renvoyer le cookie vers l'API
 // il définit les autorisations d'envoi du cookie selon le site à l'origine de la requête
@@ -34,8 +37,23 @@ export const SameSite = {
 export type SameSiteType = (typeof SameSite)[keyof typeof SameSite];
 
 
+// --------------------------------
+// caractéristiques des tokens
+// --------------------------------
+// pour ne pas répéter partout le nom et le path du token
+export const ACCESS_COOKIE = {
+  name: "accessToken",
+  path: "/"
+};
+export const REFRESH_COOKIE = {
+  name: "refreshToken",
+  path: "/api/auth/refresh"
+};
 
+
+// --------------------------------
 // définition générique des données d'un token
+// --------------------------------
 // interface --> classe sans fonction
 export interface Token {
   name: string; // accessToken ou refreshToken
@@ -44,13 +62,14 @@ export interface Token {
 }
 
 
-
+// --------------------------------
 // définition générique des données d'un cookie
+// --------------------------------
 // interface --> classe sans fonction
 export interface Cookie {
 
   token: Token; // interface token définie plus haut
-  
+
   options: {
     // instructions pour le navigateur (attributs définis par les spec des cookies : https://httpwg.org/http-extensions/draft-ietf-httpbis-rfc6265bis.html)
     httpOnly: boolean; // true : non accessible aux script JS, seul le navigateur y a accès
@@ -62,14 +81,18 @@ export interface Cookie {
 }
 
 
-
-// structure géénrique qui contient mes deux cookies à renvoyer au navigateur 
+// --------------------------------
+// structure géénrique qui contient les deux cookies à renvoyer au navigateur 
+// --------------------------------
 export interface AuthenticationCookies {
   accessCookie: Cookie;
   refreshCookie: Cookie;
 }
 
-// créer les deux coockies à rencoyer dans la résponse 
+
+// --------------------------------
+// créer les deux coockies à renvoyer dans une Response express 
+// --------------------------------
 export async function generateAuthenticationCookies(user: User): Promise<AuthenticationCookies> {
   // calcul du accessToken
   const accessToken: Token = generateAccessToken(user);
@@ -90,7 +113,9 @@ export async function generateAuthenticationCookies(user: User): Promise<Authent
 }
 
 
-// créer un token JWT qui contient le user id et une date d'expiration d'une heure
+// --------------------------------
+// crée un token JWT qui contient le user id + role et une date d'expiration d'une heure
+// --------------------------------
 function generateAccessToken(user: User): Token {
 
   // payload du token JWT
@@ -104,7 +129,7 @@ function generateAccessToken(user: User): Token {
 
   // object Token à manipuler
   const accessToken: Token = {
-    name: "accessToken",
+    name: ACCESS_COOKIE.name,
     content: token, // JWT
     expiresInMS: 1 * 1000 * 60 * 60, // 1 heure
   };
@@ -112,7 +137,9 @@ function generateAccessToken(user: User): Token {
   return accessToken;
 }
 
-// Créer un "access Cookie" qui va transporter le accessToken
+// --------------------------------
+// crée un access Cookie qui va transporter l'access token
+// --------------------------------
 export function newAccessCookie(token: Token): Cookie {
 
   return {
@@ -120,15 +147,17 @@ export function newAccessCookie(token: Token): Cookie {
     options: {
       httpOnly: true,
       maxAge: token.expiresInMS, // même durée du vie que le token
-      sameSite: SameSite.None, // FIXME attention, none : accessCookie peut être partagé avec n'importe quel autre site
+      sameSite: SameSite.None, // attention, none : accessCookie peut être partagé avec n'importe quel autre site
       secure: true, // obligatoire avec sameSite: "none"
-      path: "/", // renvoi le cookie pour tous les endpoints sous la racine /
+      path: ACCESS_COOKIE.path, // renvoi le cookie pour tous les endpoints sous la racine /
     },
   };
 }
 
 
-// créer un identifiant unique à stocker en BDD avec une date d'expiration d'une semaine
+// --------------------------------
+// crée un refresh token
+// --------------------------------
 function generateRefreshToken(): Token {
 
   // pour le refresh token il faut un identifiant unique, secrêt et non calculable à l'avance
@@ -137,7 +166,7 @@ function generateRefreshToken(): Token {
   const randomKey = crypto.randomBytes(256).toString("base64");
 
   const refreshToken: Token = {
-    name: "refreshToken",
+    name: REFRESH_COOKIE.name,
     content: randomKey,
     expiresInMS: 1 * 1000 * 60 * 60 * 24 * 7, // 1 semaine
   };
@@ -146,7 +175,9 @@ function generateRefreshToken(): Token {
 }
 
 
-// Créer un "refresh Cookie" qui va transporter le refreshToken
+// --------------------------------
+// crée le refresh Cookie qui va transporter le refresh token
+// --------------------------------
 export function newRefreshCookie(token: Token): Cookie {
 
   return {
@@ -156,11 +187,15 @@ export function newRefreshCookie(token: Token): Cookie {
       maxAge: token.expiresInMS, // même durée du vie que le token
       sameSite: SameSite.None,
       secure: true, // obligatoire avec sameSite: "none"
-      path: "/api/auth/refresh", // renvoi le cookie uniquement pour le endpoint /api/auth/refresh
+      path: REFRESH_COOKIE.path, // renvoi le cookie uniquement pour le endpoint /api/auth/refresh
     },
   };
 }
 
+
+// --------------------------------
+// enregistre un cookie dans une Response express
+// --------------------------------
 export function insertCookieInResponse(res: Response, cookie: Cookie): void {
   // la fonction res.cookie prend 3 arguments :
   // - nom du cookie : string
@@ -169,11 +204,31 @@ export function insertCookieInResponse(res: Response, cookie: Cookie): void {
   res.cookie(cookie.token.name, cookie.token.content, cookie.options);
 }
 
+
+// --------------------------------
+// supprime un cookie dans une Response express
+// --------------------------------
+export function clearCookieInResponse(res: Response, cookie: Cookie): void {
+  // envois au navigateur des cookies vides avec des dates périmées
+  // la fonction res.clearCookie prend deux arguments : 
+  // - nom du cookie : string
+  // - options : objet JS
+  res.clearCookie(cookie.token.name, {
+    path: cookie.options.path,
+    httpOnly: cookie.options.httpOnly,
+    secure: cookie.options.secure,
+    sameSite: cookie.options.sameSite
+  });
+}
+
+
+// --------------------------------
 // consomme les token d'un user_id
+// --------------------------------
 export async function revokeAllUserRefreshTokensInTx(tx: Prisma.TransactionClient, userId: number): Promise<void> {
 
   // exécute la requete UPDATE sur la transaction passée en argument
-  // cherche le user_id qui a un consummed à false, et le passe à true
+  // modifie le user_id qui a un consummed à false, et le passe à true
   await tx.refreshToken.updateMany({
     where: {
       user_id: userId,
@@ -185,7 +240,10 @@ export async function revokeAllUserRefreshTokensInTx(tx: Prisma.TransactionClien
   });
 }
 
+
+// --------------------------------
 // supprime les token consommé et expirés d'un user_id
+// --------------------------------
 export async function clearUserRefreshTokenInTx(tx: Prisma.TransactionClient, userId: number): Promise<void> {
 
   const now = new Date();
@@ -200,7 +258,10 @@ export async function clearUserRefreshTokenInTx(tx: Prisma.TransactionClient, us
   });
 }
 
-// enregistre un token pour user_id
+
+// --------------------------------
+// crée un refresh token pour user_id
+// --------------------------------
 // la création se fait dans une transaction : argument tx
 export async function createRefreshTokenInTx(tx: Prisma.TransactionClient, userId: number, token: Token): Promise<void> {
 
@@ -214,6 +275,33 @@ export async function createRefreshTokenInTx(tx: Prisma.TransactionClient, userI
   });
 }
 
+
+// --------------------------------
+// consommer un refresh token
+// --------------------------------
+// l'opération se fait dans une transaction : argument tx
+// retourne vrai si le nombre de ligne modifié est 1, faux sinon
+export async function consumeRefreshTokenInTx(tx: Prisma.TransactionClient, token: RefreshToken): Promise<boolean> {
+
+  // modifie un token identifié par son id et consumed est false
+  const updated = await tx.refreshToken.updateMany({
+    where: {
+      id: token.id,
+      consumed: false
+    },
+    data: {
+      consumed: true,
+    }
+  });
+
+  // retourne vrai si le nombre de token modifié est 1
+  return updated.count == 1;
+}
+
+
+// --------------------------------
+// calcul le hash du refresh token
+// --------------------------------
 export function getTokenHash(token: string): string {
   // ici, pour des refresh token on utilise l'algorithme sha512
   // l'algorithme est rapide et déterministe : une même source porduit toujours le même hash

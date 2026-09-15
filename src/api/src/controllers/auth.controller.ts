@@ -5,7 +5,13 @@ import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors
 import * as libTokens from "../lib/tokens.ts";
 import { isValidPassword } from '../lib/validators.ts';
 import { prisma } from "../models/index.ts";
+import { AuthenticatedRequest } from "../@types/express.js";
+import { getAuthenticatedUser } from "./utils.ts";
 
+
+// --------------------------------
+// POST /auth/register
+// --------------------------------
 export async function register(req: Request, res: Response) {
 
   // schema attendu du body
@@ -57,6 +63,10 @@ export async function register(req: Request, res: Response) {
   res.status(201).json(newUser);
 }
 
+
+// --------------------------------
+// POST /auth/login
+// --------------------------------
 export async function login(req: Request, res: Response) {
 
   // schema attendu du body
@@ -100,4 +110,143 @@ export async function login(req: Request, res: Response) {
   libTokens.insertCookieInResponse(res, cookies.refreshCookie);
 
   res.status(200).json({ message: "success" });
+}
+
+
+// --------------------------------
+// GET /auth/me
+// --------------------------------
+export async function getMe(req: AuthenticatedRequest, res: Response) {
+
+  const user = await getAuthenticatedUser(req);
+
+  // envoi la réponse avec user
+  res.status(200).json({
+    firstname: user.firstname,
+    lastname: user.lastname,
+    email: user.email
+  });
+}
+
+
+// --------------------------------
+// POST /auth/refresh
+// --------------------------------
+export async function refresh(req: Request, res: Response) {
+
+  // 1. récupérer le refresh token dans les cookies
+  const refreshToken = req.cookies?.[libTokens.REFRESH_COOKIE.name];
+
+  // refreshToken existe et est un string ? (certains cookies peuvent être du JSON...)
+  if (!refreshToken || typeof refreshToken !== "string") {
+    throw new UnauthorizedError("Refresh token is missing");
+  }
+
+  // il faut une transaction pour effectuer les opération du refresh
+
+  // type de retour de la transaction : ok ou fail
+  type RefreshResult =
+    | { ok: true; cookies: libTokens.AuthenticationCookies } // ok avec les cookies générés
+    | { ok: false; reason: string; }; // fail avec une raison au format string
+
+  // début de la transaction
+  const result = await prisma.$transaction(async (tx): Promise<RefreshResult> => {
+
+    const now = new Date(); // maintenant
+
+    // calcul du hash du refreshToken --> l'algorithme utilisé est déterministe
+    // le hash est donc le même que celui stocké dans la BDD
+    const hash = libTokens.getTokenHash(refreshToken);
+
+    // 1. chercher le token avec son utilisateur : include: { user: true }
+    const token = await tx.refreshToken.findUnique({
+      where: {
+        tokenHash: hash,
+      },
+      include: { user: true }
+    });
+
+    // token non trouvé ou expiré --> erreur --> refuser le refresh
+    if (!token || token.expires_at <= now) {
+      return { ok: false, reason: "Token invalide" };
+    }
+
+    // token déjà consommé --> erreur --> refuser le refresh
+    if (token.consumed) {
+      // révoquer tous les tokens de l'utilisateur
+      await libTokens.revokeAllUserRefreshTokensInTx(tx, token.user.id);
+      // refuser la requete
+      return { ok: false, reason: "Token déjà utilisé" };
+    }
+
+    // 2. le token est valide, on le consomme
+    if (!await libTokens.consumeRefreshTokenInTx(tx, token)) {
+      // le token a déjà été consommé par une autre requête "simultanée" --> erreur --> refuser le refresh
+      // révoquer tous les tokens de l'utilisateur
+      await libTokens.revokeAllUserRefreshTokensInTx(tx, token.user.id);
+      // on refuse la requete
+      return { ok: false, reason: "Token déjà utilisé" };
+    }
+
+    // 3. le token a bien été consommé, on continue
+    const cookies: libTokens.AuthenticationCookies = await libTokens.generateAuthenticationCookies(token.user);
+
+    // 4. enregistrer le nouveau token dans la BDD 
+    // la création se fait avec la transaction
+    await libTokens.createRefreshTokenInTx(tx, token.user.id, cookies.refreshCookie.token);
+
+    // nettoyage : supprime tous les token consommés (consumed true) et expirés de l'utilisateur
+    await libTokens.clearUserRefreshTokenInTx(tx, token.user.id);
+
+    // tout va bien, on retourne les cookies de transport des tokens
+    return { ok: true, cookies };
+  });
+
+  if (result.ok) {
+    // le refreshToken est bien créé dans la BDD
+    // enregistre les token dans le header de la réponse
+    libTokens.insertCookieInResponse(res, result.cookies.accessCookie);
+    libTokens.insertCookieInResponse(res, result.cookies.refreshCookie);
+
+    // envois la réponse 200 OK
+    res.status(200).json({ message: "refresh token" });
+  } else {
+    throw new UnauthorizedError(result.reason);
+  }
+}
+
+
+// --------------------------------
+// POST /auth/logout
+// --------------------------------
+export async function logout(req: AuthenticatedRequest, res: Response) {
+
+  // rechercher l'utilisateur depuis le userId de la requete
+  const user = await getAuthenticatedUser(req);
+
+  // nouvelle transaction pour révoquer tous les tokens de l'utilisateur
+  await prisma.$transaction(async (tx) => {
+    // logout --> revoke all tokens of the user
+    await libTokens.revokeAllUserRefreshTokensInTx(tx, user.id);
+  });
+
+  // empty acces token
+  const emptyAccessToken: libTokens.Token = {
+    name: libTokens.ACCESS_COOKIE.name,
+    content: "", // empty content
+    expiresInMS: 0 // maintenant
+  };
+  const accessCookie = libTokens.newAccessCookie(emptyAccessToken);
+  libTokens.clearCookieInResponse(res, accessCookie);
+
+  // empty refresh token
+  const emptyRefreshToken: libTokens.Token = {
+    name: libTokens.REFRESH_COOKIE.name,
+    content: "", // empty content
+    expiresInMS: 0 // maintenant
+  };
+  const refreshCookie = libTokens.newRefreshCookie(emptyRefreshToken);
+  libTokens.clearCookieInResponse(res, refreshCookie);
+
+  res.status(204).json({ message: "loged out" });
 }

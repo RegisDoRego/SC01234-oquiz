@@ -1,43 +1,36 @@
 import type { LoginData } from "../lib/login-data";
+import type { RegisterData } from "../lib/register-data";
 
-import { apiBaseUrl, requester } from "../lib/utils";
+import { requester } from "../lib/utils";
 
 export const api = {
-  getUsers, login
+  login, refresh, logout, register
 };
 
-// envoi une requete POST /login et retourne une Promise<boolean> : vrai connecté; faux sinon
-async function login(loginData: LoginData): Promise<boolean> {
+async function login(data: LoginData): Promise<boolean> {
 
-  const response = await requester.post("/auth/login", loginData);
+  const response = await requester.post("/auth/login", data);
 
-  // est-ce que le code de réponse est 200 ?
-  // si oui on est connecté, return true
-  if (200 == response.status) {
-    return true;
-  }
-
-  return false;
-
-  // plus condensé
-  // return 200 == response.status;
+  return 200 == response.status;
 }
 
-async function getUsers(): Promise<UserDTO[]> {
-  // GET auprès de l'API sur le endpoint /users
-  // credentials: "include" --> ajoute les cookies dans l'entête de la requête
-  const httpResponse = await fetch(`${apiBaseUrl}/users`, { credentials: "include" }); 
+async function refresh(): Promise<boolean> {
 
-  if (!httpResponse.ok) {
-    throw new Error(`Failed request : ${httpResponse}`);
-  }
+  const response = await requester.post("/auth/refresh");
 
-  return await httpResponse.json();
+  return 200 == response.status;
 }
 
-export interface UserDTO {
-  id: number;
-  firstname: string;
-  lastname: string;
-  email: string;
+async function logout(): Promise<boolean> {
+
+  const response = await requester.post("/auth/logout");
+
+  return 204 == response.status;
+}
+
+async function register(data: RegisterData): Promise<boolean> {
+
+  const response = await requester.post("/auth/register", data);
+
+  return 201 == response.status;
 }
