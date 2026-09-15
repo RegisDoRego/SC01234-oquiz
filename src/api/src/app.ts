@@ -3,10 +3,12 @@ import { router as apiRouter } from "./routers/index.router.ts";
 import cors from "cors";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.ts";
 import { globalErrorHandler } from "./middlewares/global-error-handler.ts";
+import cookieParser from "cookie-parser";
 
 export const app = express();
 
 app.use(cors());
+app.use(cookieParser());
 
 app.use(express.json());
 
