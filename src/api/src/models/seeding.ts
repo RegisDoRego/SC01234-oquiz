@@ -1,5 +1,6 @@
 // Échantillonnage (seeding)
 
+import { Role } from "../../generated/prisma/enums.ts";
 import { prisma } from "./index.ts";
 import argon2 from "argon2";
 
@@ -12,6 +13,7 @@ await prisma.user.createMany({
       email: "alice@oclock.io",
       // password: "Passw0rd!", // FIXED
       password: await argon2.hash("Password!1234"),
+      role: Role.admin
     },
     {
       firstname: "Bob",
