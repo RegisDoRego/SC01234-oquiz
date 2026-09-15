@@ -17,7 +17,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
     });
   }
 
-  // 2) Erreur JWT
+  // 2) Erreur JWT token expiré
   if (error instanceof jwt.TokenExpiredError) {
     console.info('TokenExpiredError', error);
 
@@ -44,8 +44,8 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
   // Si l'erreur arrive à ce stade, il faut la logger avec un niveau approprié
   console.error('Internal server error', error);
 
-  // 4) Gérer toutes les erreurs suivantes - 500
-  // Toutes les erreurs non controllées
+  // 4) Gérer toutes les erreurs suivantes : code 500
+  // Toutes les erreurs non traitées au dessus
   // - ex : la BDD plante
   // - ex : on a fait une erreur de syntaxe
   res.status(500).json({
