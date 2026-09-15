@@ -28,6 +28,8 @@
       {/each}
     </ul>
   {/if}
+
+  <Auth />
 </main>
 
 <footer>
@@ -36,10 +38,11 @@
 
 
 <script lang="ts">
+  import Auth from "./components/Auth.svelte";
   import { toReadableDate } from "./lib/utils";
   import { api, type UserDTO } from "./services/api";
 
-  let users = $state<UserDTO[]>([]);
+  let users = $state<UserDTO[]>([]); // par défaut : un tableau de UserDTO vide
   let hasError = $state(false);
   let isLoading = $state(false);
 

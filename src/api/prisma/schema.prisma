@@ -14,6 +14,12 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  member
+  author
+  admin
+}
+
 model User {
   id        Int    @id @default(autoincrement())
   email     String @unique @db.VarChar(128)
@@ -21,9 +27,10 @@ model User {
   lastname  String @db.VarChar(128)
   password  String @db.VarChar(256)
 
-  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  
+  role      Role     @default(member)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
   refreshToken RefreshToken[] // référence inverse vers RefreshToken
 
   @@map("user")

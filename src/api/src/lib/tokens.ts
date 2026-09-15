@@ -96,6 +96,7 @@ function generateAccessToken(user: User): Token {
   // payload du token JWT
   const payload = {
     userId: user.id,
+    userRole: user.role,
   };
 
   // calcul du token JWT (string)
