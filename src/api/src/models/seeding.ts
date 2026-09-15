@@ -1,6 +1,7 @@
 // Échantillonnage (seeding)
 
 import { prisma } from "./index.ts";
+import argon2 from "argon2";
 
 // Users
 await prisma.user.createMany({
@@ -9,13 +10,15 @@ await prisma.user.createMany({
       firstname: "Alice",
       lastname: "Oclock",
       email: "alice@oclock.io",
-      password: "Passw0rd!",
+      // password: "Passw0rd!", // FIXED
+      password: await argon2.hash("Password!1234"),
     },
     {
       firstname: "Bob",
       lastname: "Oclock",
       email: "bob@oclock.io",
-      password: "Passw0rd!",
+      // password: "Passw0rd!", // FIXED
+      password: await argon2.hash("Password!1234"),
     },
   ],
 });
@@ -23,9 +26,9 @@ await prisma.user.createMany({
 // Levels
 await prisma.level.createMany({
   data: [
-    {name: "facile"},
-    {name: "moyen"},
-    {name: "difficile"}
+    { name: "facile" },
+    { name: "moyen" },
+    { name: "difficile" }
   ]
 });
 

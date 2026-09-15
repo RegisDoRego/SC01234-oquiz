@@ -4,6 +4,7 @@ import z from 'zod';
 import * as libTokens from "../lib/tokens.ts";
 import { isValidPassword } from '../lib/validators.ts';
 import { prisma } from "../models/index.ts";
+import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.ts";
 
 export async function register(req: Request, res: Response) {
 
@@ -21,18 +22,18 @@ export async function register(req: Request, res: Response) {
 
   // compare password / confirm
   if (password != confirm) {
-    throw new Error("Password and confirmation do not match");
+    throw new BadRequestError("Password and confirmation do not match");
   }
 
   // password valide ?
   if (!isValidPassword(password)) {
-    throw new Error("Password invalid");
+    throw new BadRequestError("Password invalid");
   }
 
   // vérifier dans la BDD si l'email n'existe pas déjà ?
   const searchedUser = await prisma.user.findFirst({ where: { email } });
   if (searchedUser) {
-    throw new Error("User already exists");
+    throw new ConflictError("User already exists");
   }
 
   // hash du mot passe
@@ -70,20 +71,20 @@ export async function login(req: Request, res: Response) {
   // rechercher l'utilisateur dans la BDD selon son email
   const searchedUser = await prisma.user.findFirst({ where: { email } });
   if (!searchedUser) {
-    throw new Error("User does not exist");
+    throw new UnauthorizedError("User does not exist");
   }
 
   // searchedUser.password --> mot de passe hashé et stocké dans la BDD
   // password --> mot de passe en clair reçu du body
   if (!await argon2.verify(searchedUser.password, password)) {
-    throw new Error("Password invalid");
+    throw new UnauthorizedError("Password invalid");
   }
 
   // générer lea tokens
   const cookies = await libTokens.generateAuthenticationCookies(searchedUser);
 
   libTokens.registerCookieInResponse(res, cookies.accessCookie);
-  libTokens.registerCookieInResponse(res, cookies.accessCookie);
+  libTokens.registerCookieInResponse(res, cookies.refreshCookie);
 
   res.status(200).json({ message: "success" });
 }

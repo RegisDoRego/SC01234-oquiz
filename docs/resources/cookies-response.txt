@@ -1,0 +1,15 @@
+x-powered-by: Express
+access-control-allow-origin: *
+set-cookie: accessToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc4OTQ0NzA1OCwiZXhwIjoxNzg5NDUwNjU4fQ.4LFbtgj6USp-xa6xAqGgX4FZsDKMxA_FdazNvhCwImc; Max-Age=3600; Path=/; Expires=Tue, 15 Sep 2026 05:37:38 GMT; HttpOnly; Secure; SameSite=None, refreshToken=VoCM%2B8oGBjkrpNSXduyUyINytUDT6gwUTywyYZNAjzfkY5r2feuFQ%2By4MWJWoKyxFJpd0e6YxKowrpey%2BU34OvgTxdmOZDRIOYEdFdTwDxLWH2tLWHXm%2F3KC%2FJSrue5TAidakZCWKnaTcYO4KgHTYPzjCrOoBU%2Bq0P2pEHTOI7rRnnYHYFIY0xDmtHND8dkGKTFLbaZ6rRxlzgPTUMSHkdOCI3NkNR2AsUuXr%2FyMTsm6LVYf6SUoTRvpLYznqFD6KLRpdF3meI8G20mu%2BWvUZ3G5IfWbxCs7y6xl4X2uW75nKngb%2BVxx2NXabqo6BHj3mBFGuhBz52BgbpmI5Z1R7Q%3D%3D; Max-Age=604800; Path=/api/auth/refresh; Expires=Tue, 22 Sep 2026 04:37:38 GMT; HttpOnly; Secure; SameSite=None
+content-type: application/json; charset=utf-8
+content-length: 21
+etag: W/"15-ga8EF/lp+ThIsc8w/OHbk4hPrME"
+date: Tue, 15 Sep 2026 04:37:38 GMT
+connection: close
+
+set-cookie: 
+    accessToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc4OTQ0NzA1OCwiZXhwIjoxNzg5NDUwNjU4fQ.4LFbtgj6USp-xa6xAqGgX4FZsDKMxA_FdazNvhCwImc; 
+        Max-Age=3600; Path=/; Expires=Tue, 15 Sep 2026 05:37:38 GMT; HttpOnly; Secure; SameSite=None, 
+    
+    refreshToken=VoCM%2B8oGBjkrpNSXduyUyINytUDT6gwUTywyYZNAjzfkY5r2feuFQ%2By4MWJWoKyxFJpd0e6YxKowrpey%2BU34OvgTxdmOZDRIOYEdFdTwDxLWH2tLWHXm%2F3KC%2FJSrue5TAidakZCWKnaTcYO4KgHTYPzjCrOoBU%2Bq0P2pEHTOI7rRnnYHYFIY0xDmtHND8dkGKTFLbaZ6rRxlzgPTUMSHkdOCI3NkNR2AsUuXr%2FyMTsm6LVYf6SUoTRvpLYznqFD6KLRpdF3meI8G20mu%2BWvUZ3G5IfWbxCs7y6xl4X2uW75nKngb%2BVxx2NXabqo6BHj3mBFGuhBz52BgbpmI5Z1R7Q%3D%3D; 
+        Max-Age=604800; Path=/api/auth/refresh; Expires=Tue, 22 Sep 2026 04:37:38 GMT; HttpOnly; Secure; SameSite=None

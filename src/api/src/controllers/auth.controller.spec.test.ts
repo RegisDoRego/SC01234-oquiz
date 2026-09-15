@@ -20,7 +20,11 @@ const ALICE = {
 
 describe("[POST] /auth/register", () => {
 
-  it("should respond 201", async () => {
+  // ===
+  // Register Alice OK
+  // ===
+
+  it("should respond 201 CREATED", async () => {
 
     // envois une requete POST /auth/register avec axios
     const response = await requester.post('/auth/register', ALICE);
@@ -44,10 +48,77 @@ describe("[POST] /auth/register", () => {
     assert.ok(!bodyReponse.confirm);
   });
 
-  // TODO tester les cas où ça va mal 
-  // * enregistrer 2 fois le même utilisateur ?
-  // * mot de passe invalide ?
-  // * email invalide ?
+  // ===
+  // Register Alice twice KO
+  // ===
+
+  it("should not register Alice twice", async () => {
+    // enregistre Alice dans la BDD une première fois
+    await requester.post("/auth/register", ALICE);
+
+    // enregistre Alice une deuxième fois 
+    const response = await requester.post("/auth/register", ALICE);
+    // HTTP response code 409 CONFLICT
+    assert.strictEqual(response.status, 409, JSON.stringify(response.data));
+    // vérifie si Alice est une seule fois dans la BDD
+    assert.strictEqual(await prisma.user.count({ where: { email: ALICE.email } }), 1,);
+  });
+
+  // ===
+  // Register malformed user OK
+  // ===
+
+  it("should not register malformed user in database", async () => {
+    // firstname invalid
+    let response = await requester.post("/auth/register", {
+      firstname: "",
+      lastname: "DOE",
+      email: "another@oclock.io",
+      password: "Password!1234",
+      confirm: "Password!1234",
+    });
+    assert.strictEqual(response.status, 400, JSON.stringify(response.data));
+
+    // lastname invalid
+    response = await requester.post("/auth/register", {
+      firstname: "alice",
+      lastname: "",
+      email: "another@oclock.io",
+      password: "Password!1234",
+      confirm: "Password!1234",
+    });
+    assert.strictEqual(response.status, 400, JSON.stringify(response.data));
+
+    // email invalid
+    response = await requester.post("/auth/register", {
+      firstname: "alice",
+      lastname: "DOE",
+      email: "my email",
+      password: "Password!1234",
+      confirm: "Password!1234",
+    });
+    assert.strictEqual(response.status, 400, JSON.stringify(response.data));
+
+    // password too weak
+    response = await requester.post("/auth/register", {
+      firstname: "alice",
+      lastname: "DOE",
+      email: "another@oclock.io",
+      password: "password",
+      confirm: "password",
+    });
+    assert.strictEqual(response.status, 400, JSON.stringify(response.data));
+
+    // password different
+    response = await requester.post("/auth/register", {
+      firstname: "alice",
+      lastname: "DOE",
+      email: "another@oclock.io",
+      password: "Password!1234",
+      confirm: "not the same",
+    });
+    assert.strictEqual(response.status, 400, JSON.stringify(response.data));
+  });
 });
 
 describe("[POST] /auth/login", () => {
@@ -60,8 +131,8 @@ describe("[POST] /auth/login", () => {
       password: ALICE.password,
     };
 
-    // FIXME : utiliser un before OU utiliser prisma pour enregistrer ALICE dans la BDD
-    // enregistre ALICE dans la BDD avant de tester le login (quick and dirty)
+    // FIXME : utiliser un before OU prisma pour enregistrer ALICE dans la BDD
+    // requete POST /register pour enregistrer ALICE dans la BDD avant de tester le login (quick and dirty)
     await requester.post('/auth/register', ALICE);
 
     // envois une requete POST /auth/login avec axios
@@ -73,4 +144,6 @@ describe("[POST] /auth/login", () => {
     // test code reponse 200 OK
     assert.strictEqual(response.status, 200, JSON.stringify(bodyReponse));
   });
+
+
 });

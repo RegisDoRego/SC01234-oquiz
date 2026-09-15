@@ -7,13 +7,12 @@ import { HttpClientError } from "../lib/errors.ts";
 export function globalErrorHandler(error: Error, req: Request, res: Response, next: NextFunction) { // 4 arguments, c'est spécifique à Express et c'est obligatoire
 
   // 1) Erreurs de validation Zod 
-  // 422 https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422
   if (error instanceof z.ZodError) {
     console.info('ZodError', error);
 
     return res.status(400).json({
       error: z.prettifyError(error),
-      status: 422,
+      status: 400, // Bad request
       stacktrace: error.stack ?? ""
     });
   }
