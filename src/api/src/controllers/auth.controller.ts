@@ -3,10 +3,7 @@ import { prisma } from "../models/index.ts";
 import z from 'zod';
 import { isValidPassword } from '../lib/validators.ts';
 import argon2 from "argon2";
-<<<<<<< HEAD
-=======
 import * as libTokens from "../lib/tokens.ts";
->>>>>>> a52ba36769741db67d1da869cbae6cae4508f013
 
 export async function register(req: Request, res: Response) {
 
@@ -49,21 +46,6 @@ export async function register(req: Request, res: Response) {
       lastname,
       email,
       password: hashedPassword
-<<<<<<< HEAD
-    }
-  });
-
-  // renvois le code 201 avec le nouvel utilisateur créé
-  res.status(201).json({ // reconstruit l'itilisateur sans son mot de passe
-    id: newUser.id,
-    firstname: newUser.firstname,
-    lastname: newUser.lastname,
-    email: newUser.email,
-    createdAt: newUser.createdAt,
-    updatedAt: newUser.updatedAt,
-  });
-}
-=======
     },
     omit: {
       password: true, // Le champ 'password' ne sera pas renvoyé dans la variable 'newUser'
@@ -97,7 +79,7 @@ export async function login(req: Request, res: Response) {
     throw new Error("Password invalid");
   } 
   
-  // générer lea tokens
+  // générer les tokens
   const cookies = await libTokens.generateAuthenticationCookies(searchedUser);
 
   // la fonction res.cookie prend 3 arguments :
@@ -109,4 +91,6 @@ export async function login(req: Request, res: Response) {
 
   res.status(200).json({ message: "success" });
 }
->>>>>>> a52ba36769741db67d1da869cbae6cae4508f013
+
+export async function me(req: Request, res: Response) {
+}

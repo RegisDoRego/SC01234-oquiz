@@ -74,3 +74,55 @@ describe("[POST] /auth/login", () => {
     assert.strictEqual(response.status, 200, JSON.stringify(bodyReponse));
   });
 });
+
+describe("[GET] /auth/me", () => {
+
+  it("should respond 200", async () => {
+
+    // données du formulaire de connexion : uniquement le login et le mot de passe
+    const loginAlice = {
+      email: ALICE.email,
+      password: ALICE.password,
+    };
+
+    // FIXME : utiliser un before OU utiliser prisma pour enregistrer ALICE dans la BDD
+    // enregistre ALICE dans la BDD avant de tester le login (quick and dirty)
+    await requester.post('/auth/register', ALICE);
+
+    // envoie une requete POST /auth/login avec axios
+    const responseLogin = await requester.post('/auth/login', loginAlice);
+
+    // body de la réponse
+    const bodyReponseLogin = responseLogin.data;
+
+    // test code reponse 200 OK
+    assert.strictEqual(responseLogin.status, 200, JSON.stringify(bodyReponseLogin));
+
+    // récupère le cookie d'authentification dans la réponse du login
+    const cookie = responseLogin.headers['set-cookie'][0];
+
+    // envoie une requete GET /auth/me avec axios et le cookie d'authentification
+    const responseMe = await requester.get('/auth/me', {
+      headers: {
+        Cookie: cookie,
+      },
+    });
+
+    // body de la réponse
+    const bodyReponseMe = responseMe.data;
+
+    // test code reponse 200 OK
+    assert.strictEqual(responseMe.status, 200, JSON.stringify(bodyReponseMe));
+
+    // test body de la réponse
+    assert.ok(bodyReponseMe.id);
+    assert.ok(bodyReponseMe.createdAt);
+    assert.ok(bodyReponseMe.updatedAt);
+    assert.strictEqual(bodyReponseMe.firstname, ALICE.firstname);
+    assert.strictEqual(bodyReponseMe.lastname, ALICE.lastname);
+    assert.strictEqual(bodyReponseMe.email, ALICE.email);
+
+    // test que le password n'est pas dans le body de la réponse
+    assert.ok(!bodyReponseMe.password);
+  });
+});
