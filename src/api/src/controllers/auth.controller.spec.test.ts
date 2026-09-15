@@ -47,6 +47,16 @@ describe("[POST] /auth/register", () => {
     // test que le password n'est pas dans le body de la réponse
     assert.ok(!bodyReponse.password);
     assert.ok(!bodyReponse.confirm);
+
+    // l'utilisateur est bien enregistré dans la BDD ?
+    const alice = await prisma.user.findFirst({ where: { email: ALICE.email } });
+    assert.ok(alice);
+    assert.strictEqual(alice.firstname, ALICE.firstname);
+    assert.strictEqual(alice.lastname, ALICE.lastname);
+    assert.strictEqual(alice.email, ALICE.email);
+    // le mot de passe commence bien par "argon2id" ?
+    assert.match(alice.password, /\$argon2id/); 
+ 
   });
 
   // ===
