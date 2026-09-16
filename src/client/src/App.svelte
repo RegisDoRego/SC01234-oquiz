@@ -1,7 +1,7 @@
 <script lang="ts">
   import Auth from "./components/Auth.svelte";
   import { toReadableDate } from "./lib/utils";
-  import { securedApi, type UserDTO } from "./services/secured-api";
+  import { api, type UserDTO } from "./services/api";
 
   let users = $state<UserDTO[]>([]); // par défaut : un tableau de UserDTO vide
   let hasError = $state(false);
@@ -18,7 +18,7 @@
     isLoading = true;
 
     try {
-      users = await securedApi.getUsers();
+      users = await api.getUsers();
     } catch (error) {
       console.error(error);
       hasError = true;

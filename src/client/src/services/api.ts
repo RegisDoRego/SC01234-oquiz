@@ -4,8 +4,19 @@ import type { RegisterData } from "../lib/register-data";
 import { requester } from "../lib/utils";
 
 export const api = {
-  login, refresh, logout, register
+  login, refresh, logout, register, getUsers
 };
+
+export interface UserDTO {
+  id: number;
+  firstname: string;
+  lastname: string;
+  email: string;
+}
+
+async function getUsers(): Promise<Array<UserDTO>> {
+  return (await requester.get('/users')).data;
+}
 
 async function login(data: LoginData): Promise<boolean> {
 

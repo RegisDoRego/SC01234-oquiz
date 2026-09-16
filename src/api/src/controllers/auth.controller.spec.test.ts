@@ -23,6 +23,10 @@ const ALICE = {
 };
 
 
+// =========================
+// ** POST /auth/register **
+// =========================
+
 // --------------------------------
 describe("[POST] /auth/register", () => {
 
@@ -138,6 +142,10 @@ describe("[POST] /auth/register", () => {
 });
 
 
+// ======================
+// ** POST /auth/login **
+// ======================
+
 // --------------------------------
 describe("[POST] /auth/login", () => {
 
@@ -177,6 +185,10 @@ describe("[POST] /auth/login", () => {
 });
 
 
+// ==================
+// ** GET /auth/me **
+// ==================
+
 // --------------------------------
 describe("[GET] /api/auth/me", () => {
 
@@ -210,6 +222,10 @@ describe("[GET] /api/auth/me", () => {
   });
 });
 
+
+// =======================
+// ** POST /auth/logout **
+// =======================
 
 // --------------------------------
 describe("[POST] /api/auth/logout", () => {
@@ -249,12 +265,81 @@ describe("[POST] /api/auth/logout", () => {
     assert.ok(!newAccessToken, "Nouveau access token existe");
     assert.ok(!newRefreshToken, "Nouveau refresh token existe");
 
-    // TODO tester si les refresh token sont bien tous consommés dans la BDD
+    // TODO tester si le refresh token sont bien tous consommés dans la BDD
   });
 });
 
 
-// TODO tester /auth/refresh
+// =============
+// ** REFRESH **
+// =============
+
+// --------------------------------
+describe("[POST] /api/auth/refresh", () => {
+
+  // login
+  const loginAlice = {
+    email: ALICE.email,
+    password: ALICE.password,
+  };
+
+  it("Should refresh tokens", async () => {
+
+    // register Alice
+    await requester.post("/auth/register", ALICE);
+    // login Alice
+    const loginResponse = await requester.post("/auth/login", loginAlice);
+    // récupère le refresh token de la réponse pour l'injecter dans la prochaine requête
+    const refreshToken = getTokenFromResponse(loginResponse, libTokens.REFRESH_COOKIE.name);
+
+    // Act
+    let response = await requester.post("/auth/refresh", { /* body vide */ }, {
+      headers: { // injecte le refresh Cookie dans l'entête de la requete 
+        Cookie: `${libTokens.REFRESH_COOKIE.name}=${refreshToken}`, // accessToken=<token value> 
+      }
+    });
+    const newAccessToken = getTokenFromResponse(response, libTokens.ACCESS_COOKIE.name);
+    const newRefreshToken = getTokenFromResponse(response, libTokens.ACCESS_COOKIE.name);
+
+    // Assert
+    assert.strictEqual(response.status, 200, JSON.stringify(response.data));
+    assert.ok(newAccessToken, "Nouveau access token est manquant");
+    assert.ok(newRefreshToken, "Nouveau refresh token est manquant");
+    assert.notEqual(refreshToken, newRefreshToken, "Nouveau refresh token est identique a l'ancien");
+
+    // TODO vérifier que le nouveau refresh token existe bien dans la BDD et est valide (non consommé)
+
+    // tester une demande de refresh avec l'ancien token
+    response = await requester.post("/auth/refresh", { /* body vide */ }, {
+      headers: { // injecte le refresh Cookie dans l'entête de la requete 
+        Cookie: `${libTokens.REFRESH_COOKIE.name}=${refreshToken}`, // accessToken=<token value> 
+      }
+    });
+    assert.strictEqual(response.status, 401, JSON.stringify(response.data));
+    
+    // TODO vérifier que le nouveau refresh token existe bien dans la BDD et est invalide (consommé)
+
+    // tester une demande de refresh avec le nouveau refresh token
+    response = await requester.post("/auth/refresh", { /* body vide */ }, {
+      headers: {
+        Cookie: newRefreshToken
+      }
+    });
+    assert.strictEqual(response.status, 401, JSON.stringify(response.data));
+
+    // TODO tester les cas suivants (compliqués à mettre en œuvre) :
+    // - deux requêtes simultanées --> une seule doit réussir
+    // - la création du token échoue --> rollback de la BDD et ancien token toujours utilisable
+    // - un token expiré est refusé 
+
+  });
+});
+
+// TODO tester les roles
+// * membre peut accéder aux routes membre, mais pas aux autres routes
+// * author peut accéder aux routes memebre + author, mais pas aux routes admin
+// * admin peut accéder à toutes les routes
+// faire les tests avec quelques routes - dans l'idéal, toutes les routes devraient être testées
 
 
 // ===========

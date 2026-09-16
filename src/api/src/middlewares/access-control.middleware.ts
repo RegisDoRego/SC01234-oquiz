@@ -1,10 +1,10 @@
-import { Response, NextFunction } from "express";
-import { UnauthorizedError } from "../lib/errors.ts";
-import jwt  from "jsonwebtoken";
+import { NextFunction, Response } from "express";
 import type { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { config } from "../../config.ts";
 import { Role } from "../../generated/prisma/enums.ts";
 import { AuthenticatedRequest } from "../@types/express.js";
+import { UnauthorizedError } from "../lib/errors.ts";
 import * as libTokens from "../lib/tokens.ts";
 
 
@@ -61,20 +61,20 @@ export async function isConnected(req: AuthenticatedRequest, res: Response, next
 // --------------------------------
 // vérifier les rôles des utilisateurs connectés
 // une fonction qui prend en arguemnt la liste des roles autorisés
-export function checkRole(allowedRoles: Array<Role>) {
+export function checkRoles(allowedRoles: Array<Role>) {
 
   // la fonction checkRole retourne un middleware qui vérfie si le role est autorisé ou pas
   return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-    
+
     // récupère le role injecté dans l'AuthenticatedRequest
     const role = req.userRole;
     // si pas de role --> erreur
-    if(!role) {
+    if (!role) {
       throw new UnauthorizedError('Role invalide');
     }
 
     // vérifie si role est inclus dans la liste des roles possible (allowedRoles)
-    if(!allowedRoles.includes(role)) {
+    if (!allowedRoles.includes(role)) {
       // le role de l'utilisateur n'est pas dans la liste des roles autorisés
       throw new UnauthorizedError('Not allowed');
     }
