@@ -96,14 +96,14 @@ export async function login(req: Request, res: Response) {
   // début d'une transaction pour gérer les token stockés en BDD
   await prisma.$transaction(async (tx) => {
     // 1. revoquer tous les tokens de l'utilisateur
-    await libTokens.revokeAllUserRefreshTokensInTx(tx, searchedUser.id);
+    await libTokens.revokeAllUserRefreshTokensInTx(tx, searchedUser);
 
     // nettoyage : supprime tous les token consommés (consumed true) et expirés de l'utilisateur
-    await libTokens.clearUserRefreshTokenInTx(tx, searchedUser.id);
+    await libTokens.clearUserRefreshTokenInTx(tx, searchedUser);
 
     // 2. créer un nouveau token valide (consumed false)
     // la contrainte unique sur [user_id + consumed: false] garanti qu'un utilisateur a un seul token valide
-    await libTokens.createRefreshTokenInTx(tx, searchedUser.id, cookies.refreshCookie.token);
+    await libTokens.createRefreshTokenInTx(tx, searchedUser, cookies.refreshCookie.token);
   });
 
   libTokens.insertCookieInResponse(res, cookies.accessCookie);
@@ -174,7 +174,7 @@ export async function refresh(req: Request, res: Response) {
     // token déjà consommé --> erreur --> refuser le refresh
     if (token.consumed) {
       // révoquer tous les tokens de l'utilisateur
-      await libTokens.revokeAllUserRefreshTokensInTx(tx, token.user.id);
+      await libTokens.revokeAllUserRefreshTokensInTx(tx, token.user);
       // refuser la requete
       return { ok: false, reason: "Token déjà utilisé" };
     }
@@ -183,7 +183,7 @@ export async function refresh(req: Request, res: Response) {
     if (!await libTokens.consumeRefreshTokenInTx(tx, token)) {
       // le token a déjà été consommé par une autre requête "simultanée" --> erreur --> refuser le refresh
       // révoquer tous les tokens de l'utilisateur
-      await libTokens.revokeAllUserRefreshTokensInTx(tx, token.user.id);
+      await libTokens.revokeAllUserRefreshTokensInTx(tx, token.user);
       // on refuse la requete
       return { ok: false, reason: "Token déjà utilisé" };
     }
@@ -193,10 +193,10 @@ export async function refresh(req: Request, res: Response) {
 
     // 4. enregistrer le nouveau token dans la BDD 
     // la création se fait avec la transaction
-    await libTokens.createRefreshTokenInTx(tx, token.user.id, cookies.refreshCookie.token);
+    await libTokens.createRefreshTokenInTx(tx, token.user, cookies.refreshCookie.token);
 
     // nettoyage : supprime tous les token consommés (consumed true) et expirés de l'utilisateur
-    await libTokens.clearUserRefreshTokenInTx(tx, token.user.id);
+    await libTokens.clearUserRefreshTokenInTx(tx, token.user);
 
     // tout va bien, on retourne les cookies de transport des tokens
     return { ok: true, cookies };
@@ -227,7 +227,7 @@ export async function logout(req: AuthenticatedRequest, res: Response) {
   // nouvelle transaction pour révoquer tous les tokens de l'utilisateur
   await prisma.$transaction(async (tx) => {
     // logout --> revoke all tokens of the user
-    await libTokens.revokeAllUserRefreshTokensInTx(tx, user.id);
+    await libTokens.revokeAllUserRefreshTokensInTx(tx, user);
   });
 
   // empty acces token
