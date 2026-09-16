@@ -10,15 +10,18 @@ generator client {
   previewFeatures = ["partialIndexes"] // pour ajouter des contraintes qui portent sur plusieurs colonnes à la fois
 }
 
+
 datasource db {
   provider = "postgresql"
 }
+
 
 enum Role {
   member
   author
   admin
 }
+
 
 model User {
   id        Int    @id @default(autoincrement())
@@ -31,9 +34,11 @@ model User {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  refreshToken RefreshToken[] // référence inverse vers RefreshToken
+  refreshTokens RefreshToken[] // référence inverse vers RefreshToken
+  quizzes Quiz[]
+  attemps Attempt[]
 
-  @@map("user")
+  @@map("users")
 }
 
 
@@ -45,7 +50,112 @@ model Level {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
-  @@map("level")
+  questions Question[]
+
+  @@map("levels")
+}
+
+
+model Quiz {
+  id          Int     @id @default(autoincrement())
+  title       String
+  description String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  author    User @relation(fields: [author_id], references: [id])
+  author_id Int
+
+  questions Question[]
+  tags      QuizHasTag[]
+  Attempt   Attempt[]
+
+  @@map("quizzes")
+}
+
+
+model Question {
+  id          Int     @id @default(autoincrement())
+  description String
+  anecdote    String?
+  wiki_link   String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  quiz    Quiz @relation(fields: [quiz_id], references: [id])
+  quiz_id Int
+
+  choices  Choice[]
+
+  level    Level?   @relation(fields: [level_id], references: [id])
+  level_id Int?
+
+  @@map("questions")
+}
+
+
+model Choice {
+  id          Int     @id @default(autoincrement())
+  description String
+  is_valid     Boolean
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  question    Question @relation(fields: [question_id], references: [id])
+  question_id Int
+
+  @@map("choices")
+}
+
+
+model Tag {
+  id   Int    @id @default(autoincrement())
+  name String
+  color String
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  parent_tag    Tag?  @relation("TagHasSubTag", fields: [parent_tag_id], references: [id])
+  parent_tag_id Int?
+  children_tags Tag[] @relation("TagHasSubTag")
+
+  quizzes QuizHasTag[]
+
+  @@map("tags")
+}
+
+
+model QuizHasTag {
+  quiz    Quiz @relation(fields: [quiz_id], references: [id])
+  quiz_id Int
+
+  tag    Tag @relation(fields: [tag_id], references: [id])
+  tag_id Int
+
+  @@id([quiz_id, tag_id])
+  @@map("quiz_has_tag")
+}
+
+
+model Attempt {
+  id        Int @id @default(autoincrement())
+  score     Int
+  max_score Int
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  user    User @relation(fields: [user_id], references: [id])
+  user_id Int
+
+  quiz    Quiz @relation(fields: [quiz_id], references: [id])
+  quiz_id Int
+
+  @@map("attempts")
 }
 
 
@@ -65,5 +175,5 @@ model RefreshToken {
   expires_at DateTime
 
   @@unique([user_id], where: { consumed: false }) // contrainte unique sur [user_id + consumed: false] --> un seul token valide par utilisateur
-  @@map("refresh_token")
+  @@map("refresh_tokens")
 }
