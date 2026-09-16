@@ -5,10 +5,28 @@ import { router as levelsRouter } from "./levels.router.ts";
 import { router as tagRouter } from "./tag.router.ts";
 import { router as usersRouter } from "./users.router.ts";
 
-// import { router as quizzesRouter } from "./quizzes.router.ts";
-// import { router as tagsRouter } from "./tags.router.ts";
+import path from "node:path";
+import swaggerJsdoc from "swagger-jsdoc";
+import swaggerUi from "swagger-ui-express";
 
 export const router = Router();
+
+// documentation swagger
+const specification = swaggerJsdoc({
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "API oQuiz",
+      version: "1.0.0",
+    },
+    servers: [{ url: "/api" }],
+  },
+  apis: [path.join(import.meta.dirname, '*.router.{ts,js}')],
+});
+
+// Documentation accessible a http://<API_BASE_URL>/api/api-docs.
+router.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specification));
+
 
 router.use(authRouter);
 
