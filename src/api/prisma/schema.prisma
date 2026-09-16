@@ -36,6 +36,7 @@ model User {
   @@map("user")
 }
 
+
 model Level {
   id Int @id @default(autoincrement())
 
@@ -46,6 +47,7 @@ model Level {
 
   @@map("level")
 }
+
 
 // 1 RefreshToken référence 1 User
 // 1 User possède 0 ou 1 RefreshToken
