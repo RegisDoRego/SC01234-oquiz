@@ -3,12 +3,16 @@
   import { parseRegisterData, type RegisterData } from "../lib/register-data";
   import { api } from "../services/api";
 
+
   interface Props {
     // définition des props utilisables dans Auth.Svelte
     isConnected?: boolean;
   }
   // accède au state isConnected défini dans App.Svelte
+  // isConnected prend ici une valeur par défaut à false
   let { isConnected = $bindable(false) }: Props = $props(); // $props accède aux state fournis par le parent
+
+
 
   async function handleSignup(event: SubmitEvent) {
     // Gérer la soumission en JavaScript sans recharger la page.
@@ -36,6 +40,9 @@
       console.error(String(e));
     }
   }
+
+
+  
 
   async function handleLogin(event: SubmitEvent) {
     // Gérer la soumission en JavaScript sans recharger la page.

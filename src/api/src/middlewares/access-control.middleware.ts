@@ -63,6 +63,10 @@ export async function isConnected(req: AuthenticatedRequest, res: Response, next
 // une fonction qui prend en arguemnt la liste des roles autorisés
 export function checkRoles(allowedRoles: Array<Role>) {
 
+  // exemple : allowedRoles contient : [ "admin" ]
+  // req.userRole = "member"
+  // "member" n'est pas dans le tableau allowedRoles --> rejette la requete
+
   // la fonction checkRole retourne un middleware qui vérfie si le role est autorisé ou pas
   return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
 

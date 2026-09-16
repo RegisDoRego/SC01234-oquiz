@@ -6,6 +6,8 @@ import { Role } from "../../generated/prisma/enums.ts";
 // avec en plus userId et userRole
 export interface AuthenticatedRequest extends Request {
 
+  // ici on hérite, donc on récupère tout ce qui constitue Request définie par express
+
   // ? pour indiquer que la propriété est optionnelle
   userId?: number,
   userRole?: Role,

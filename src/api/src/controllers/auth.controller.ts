@@ -238,6 +238,7 @@ export async function logout(req: AuthenticatedRequest, res: Response) {
     await libTokens.revokeAllUserRefreshTokensInTx(tx, user);
   });
 
+
   // un acces token vide
   const emptyAccessToken: libTokens.Token = {
     name: libTokens.ACCESS_COOKIE.name,
@@ -248,6 +249,8 @@ export async function logout(req: AuthenticatedRequest, res: Response) {
   const accessCookie = libTokens.newAccessCookie(emptyAccessToken);
   // supprimer l'access cookie dans la réponse
   libTokens.clearCookieInResponse(res, accessCookie);
+
+
 
   // un refresh token vide
   const emptyRefreshToken: libTokens.Token = {
@@ -260,5 +263,6 @@ export async function logout(req: AuthenticatedRequest, res: Response) {
   // supprimer le refresh cookie de la réponse
   libTokens.clearCookieInResponse(res, refreshCookie);
 
+  
   res.status(204).json({ message: "loged out" });
 }

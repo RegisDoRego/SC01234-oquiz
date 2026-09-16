@@ -10,6 +10,7 @@
 
   $effect(() => {
     if (isConnected) {
+      // appelle getUsers uniquement si l'utilisateur est connecté
       fetchUsers();
     }
   });
