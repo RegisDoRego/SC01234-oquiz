@@ -1,11 +1,11 @@
 import argon2 from "argon2";
 import type { Request, Response } from "express";
 import z from 'zod';
+import { AuthenticatedRequest } from "../@types/express.js";
 import { BadRequestError, ConflictError, UnauthorizedError } from "../lib/errors.ts";
 import * as libTokens from "../lib/tokens.ts";
 import { isValidPassword } from '../lib/validators.ts';
 import { prisma } from "../models/index.ts";
-import { AuthenticatedRequest } from "../@types/express.js";
 import { getAuthenticatedUser } from "./utils.ts";
 
 
@@ -94,6 +94,8 @@ export async function login(req: Request, res: Response) {
   const cookies = await libTokens.generateAuthenticationCookies(searchedUser);
 
   // début d'une transaction pour gérer les token stockés en BDD
+  // si la transaction échoue, une erreur est lancée automatiquement puis attrappée par le global-error-handler
+
   await prisma.$transaction(async (tx) => {
     // 1. revoquer tous les tokens de l'utilisateur
     await libTokens.revokeAllUserRefreshTokensInTx(tx, searchedUser);
@@ -143,14 +145,20 @@ export async function refresh(req: Request, res: Response) {
   }
 
   // il faut une transaction pour effectuer les opération du refresh
-
-  // type de retour de la transaction : ok ou fail
+  // si la transaction échoue, une erreur est lancée automatiquement puis attrappée par le global-error-handler
+  // il faut récupérer le résultat de la transaction
+  // définition du type de retour de la transaction : ok ou fail
   type RefreshResult =
     | { ok: true; cookies: libTokens.AuthenticationCookies } // ok avec les cookies générés
-    | { ok: false; reason: string; }; // fail avec une raison au format string
+    | { ok: false; reason: string; }; // fail avec une raison de l'echec au format string
 
   // début de la transaction
   const result = await prisma.$transaction(async (tx): Promise<RefreshResult> => {
+
+    // la difficulté du refresh est de gérer correction les requêtes concurentes (simultanée) de refresh
+    // on cherche le token une première fois dans la BDD pour récupérer l'utilisateur associé 
+    // et vérifier que le token n'est pas déjà consommé
+    // puis lorsqu'on consomme le token, il faut de nouveau vérifier que le token n'est pas déjà consommé !
 
     const now = new Date(); // maintenant
 
@@ -163,7 +171,7 @@ export async function refresh(req: Request, res: Response) {
       where: {
         tokenHash: hash,
       },
-      include: { user: true }
+      include: { user: true } // ajoute l'utilisateur associé au token dans la réponse
     });
 
     // token non trouvé ou expiré --> erreur --> refuser le refresh
@@ -230,22 +238,26 @@ export async function logout(req: AuthenticatedRequest, res: Response) {
     await libTokens.revokeAllUserRefreshTokensInTx(tx, user);
   });
 
-  // empty acces token
+  // un acces token vide
   const emptyAccessToken: libTokens.Token = {
     name: libTokens.ACCESS_COOKIE.name,
-    content: "", // empty content
+    content: "", // vide
     expiresInMS: 0 // maintenant
   };
+  // access cookie
   const accessCookie = libTokens.newAccessCookie(emptyAccessToken);
+  // supprimer l'access cookie dans la réponse
   libTokens.clearCookieInResponse(res, accessCookie);
 
-  // empty refresh token
+  // un refresh token vide
   const emptyRefreshToken: libTokens.Token = {
     name: libTokens.REFRESH_COOKIE.name,
-    content: "", // empty content
+    content: "", // vide
     expiresInMS: 0 // maintenant
   };
+  // refresh cookie
   const refreshCookie = libTokens.newRefreshCookie(emptyRefreshToken);
+  // supprimer le refresh cookie de la réponse
   libTokens.clearCookieInResponse(res, refreshCookie);
 
   res.status(204).json({ message: "loged out" });
