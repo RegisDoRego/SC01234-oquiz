@@ -10,18 +10,15 @@ generator client {
   previewFeatures = ["partialIndexes"] // pour ajouter des contraintes qui portent sur plusieurs colonnes à la fois
 }
 
-
 datasource db {
   provider = "postgresql"
 }
-
 
 enum Role {
   member
   author
   admin
 }
-
 
 model User {
   id        Int    @id @default(autoincrement())
@@ -30,17 +27,18 @@ model User {
   lastname  String @db.VarChar(128)
   password  String @db.VarChar(256)
 
-  role      Role     @default(member)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
+  role Role @default(member)
+
   refreshTokens RefreshToken[] // référence inverse vers RefreshToken
-  quizzes Quiz[]
-  attemps Attempt[]
+  quizzes       Quiz[] // référence inverse vers Quiz
+  attemps       Attempt[] // référence inverse vers Attempt
+  tags          Tag[] // référence inverse vers Tag
 
   @@map("users")
 }
-
 
 model Level {
   id Int @id @default(autoincrement())
@@ -54,7 +52,6 @@ model Level {
 
   @@map("levels")
 }
-
 
 model Quiz {
   id          Int     @id @default(autoincrement())
@@ -74,7 +71,6 @@ model Quiz {
   @@map("quizzes")
 }
 
-
 model Question {
   id          Int     @id @default(autoincrement())
   description String
@@ -87,19 +83,18 @@ model Question {
   quiz    Quiz @relation(fields: [quiz_id], references: [id])
   quiz_id Int
 
-  choices  Choice[]
+  choices Choice[]
 
-  level    Level?   @relation(fields: [level_id], references: [id])
+  level    Level? @relation(fields: [level_id], references: [id])
   level_id Int?
 
   @@map("questions")
 }
 
-
 model Choice {
   id          Int     @id @default(autoincrement())
   description String
-  is_valid     Boolean
+  is_valid    Boolean
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now())
@@ -110,24 +105,28 @@ model Choice {
   @@map("choices")
 }
 
-
 model Tag {
-  id   Int    @id @default(autoincrement())
-  name String
-  color String
+  id    Int     @id @default(autoincrement())
+  name  String  @unique
+  color String? @default("#ffffff") @db.VarChar(7) // optionnel, couleur par défaut blanc
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now())
 
-  parent_tag    Tag?  @relation("TagHasSubTag", fields: [parent_tag_id], references: [id])
+  // 1 Tag est créé par 1 auteur (User) 
+  // 1 auteur (User) édite N Tag
+  author    User @relation(fields: [author_id], references: [id])
+  author_id Int
+
+  parent_tag    Tag? @relation("TagHasSubTag", fields: [parent_tag_id], references: [id])
   parent_tag_id Int?
+
   children_tags Tag[] @relation("TagHasSubTag")
 
   quizzes QuizHasTag[]
 
   @@map("tags")
 }
-
 
 model QuizHasTag {
   quiz    Quiz @relation(fields: [quiz_id], references: [id])
@@ -139,7 +138,6 @@ model QuizHasTag {
   @@id([quiz_id, tag_id])
   @@map("quiz_has_tag")
 }
-
 
 model Attempt {
   id        Int @id @default(autoincrement())
@@ -157,7 +155,6 @@ model Attempt {
 
   @@map("attempts")
 }
-
 
 // 1 RefreshToken référence 1 User
 // 1 User possède 0 ou 1 RefreshToken

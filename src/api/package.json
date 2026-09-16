@@ -26,6 +26,7 @@
     "test:spec": "npx tsx --test --env-file=./test/config/.env.test --import ./test/config/global-setup.ts --experimental-test-isolation=none ./**/*.spec.test.ts",
     "test:spec:local-all": "npx tsx --test --env-file=./test/config/.local/.env.test.local --import ./test/config/.local/local-setup.ts --experimental-test-isolation=none ./**/*.spec.test.ts",
     "test:spec:local-auth": "tsx --test --env-file=./test/config/.local/.env.test.local --import ./test/config/.local/local-setup.ts --experimental-test-isolation=none ./src/controllers/auth.controller.spec.test.ts",
+    "test:spec:local-tags": "tsx --test --env-file=./test/config/.local/.env.test.local --import ./test/config/.local/local-setup.ts --experimental-test-isolation=none ./src/controllers/tags.controller.spec.test.ts",
     "test": "npm run test:unit && npm run test:spec",
     "======= BONUS ========": "========================",
     "eslint": "npx eslint"
