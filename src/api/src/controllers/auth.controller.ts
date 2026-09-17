@@ -175,7 +175,7 @@ export async function refresh(req: Request, res: Response) {
     });
 
     // token non trouvé ou expiré --> erreur --> refuser le refresh
-    if (!token || token.expires_at <= now) {
+    if (!token || token.expiresAt <= now) {
       return { ok: false, reason: "Token invalide" };
     }
 

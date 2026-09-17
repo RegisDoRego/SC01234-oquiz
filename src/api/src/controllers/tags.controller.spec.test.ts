@@ -18,8 +18,8 @@ describe("tags.controller", () => {
     it("should return all tags from the database", async () => {
       const databaseTags = await prisma.tag.createManyAndReturn({
         data: [
-          { name: "Tag 1", author_id: libTests.ALICE.id },
-          { name: "Tag 2", author_id: libTests.ALICE.id },
+          { name: "Tag 1", authorId: libTests.ALICE.id },
+          { name: "Tag 2", authorId: libTests.ALICE.id },
         ]
       });
 
@@ -42,9 +42,9 @@ describe("tags.controller", () => {
       it("should return the limited number of tags", async () => {
         const databaseTags = await prisma.tag.createManyAndReturn({
           data: [
-            { name: "Tag 1", author_id: libTests.ALICE.id },
-            { name: "Tag 2", author_id: libTests.ALICE.id },
-            { name: "Tag 3", author_id: libTests.ALICE.id },
+            { name: "Tag 1", authorId: libTests.ALICE.id },
+            { name: "Tag 2", authorId: libTests.ALICE.id },
+            { name: "Tag 3", authorId: libTests.ALICE.id },
           ]
         });
         const LIMIT = 2;
@@ -67,16 +67,16 @@ describe("tags.controller", () => {
       });
     });
 
-    describe("parameters: author_id", () => {
+    describe("parameters: authorId", () => {
       it("should only return the tags from the requested user", async () => {
 
         await libTests.register(libTests.BOB);
         await libTests.logUser(libTests.BOB);
 
-        await prisma.tag.create({ data: { name: "Tag from user 1", author_id: libTests.ALICE.id } });
-        await prisma.tag.create({ data: { name: "Tag from user 2", author_id: libTests.BOB.id } });
+        await prisma.tag.create({ data: { name: "Tag from user 1", authorId: libTests.ALICE.id } });
+        await prisma.tag.create({ data: { name: "Tag from user 2", authorId: libTests.BOB.id } });
 
-        const { data: tags } = await aliceRequester.get(`/tags?author_id=${libTests.ALICE.id}`);
+        const { data: tags } = await aliceRequester.get(`/tags?authorId=${libTests.ALICE.id}`);
 
         assert.equal(tags.length, 1);
         assert.equal(tags[0].name, "Tag from user 1");
@@ -85,9 +85,9 @@ describe("tags.controller", () => {
 
     describe("parameters: order", () => {
       it("should only tags in alphabetic order", async () => {
-        await prisma.tag.create({ data: { name: "B", author_id: libTests.ALICE.id } });
-        await prisma.tag.create({ data: { name: "C", author_id: libTests.ALICE.id } });
-        await prisma.tag.create({ data: { name: "A", author_id: libTests.ALICE.id } });
+        await prisma.tag.create({ data: { name: "B", authorId: libTests.ALICE.id } });
+        await prisma.tag.create({ data: { name: "C", authorId: libTests.ALICE.id } });
+        await prisma.tag.create({ data: { name: "A", authorId: libTests.ALICE.id } });
 
         const { data: tags } = await aliceRequester.get(`/tags?order=name:asc`);
 
@@ -104,7 +104,7 @@ describe("tags.controller", () => {
         const iTag = await prisma.tag.create({
           data: {
             name: `Tag n°${i}`,
-            author_id: libTests.ALICE.id,
+            authorId: libTests.ALICE.id,
             ...tag
           }
         });
@@ -119,7 +119,7 @@ describe("tags.controller", () => {
     it("should return the requested tag with all basic properties", async () => {
       const databaseTag = await prisma.tag.create({
         data: {
-          name: "Mon tag", author_id: libTests.ALICE.id
+          name: "Mon tag", authorId: libTests.ALICE.id
         }
       });
 
@@ -128,8 +128,8 @@ describe("tags.controller", () => {
       assert.partialDeepStrictEqual(tag, {
         id: databaseTag.id,
         name: databaseTag.name,
-        created_at: databaseTag.created_at.toISOString(),
-        updated_at: databaseTag.updated_at.toISOString(),
+        createdAt: databaseTag.createdAt.toISOString(),
+        updatedAt: databaseTag.updatedAt.toISOString(),
       });
     });
 
@@ -137,7 +137,7 @@ describe("tags.controller", () => {
       const databaseTag = await prisma.tag.create({
         data: {
           name: "Mon tag",
-          author_id: libTests.ALICE.id,
+          authorId: libTests.ALICE.id,
           color: "#F0F",
         }
       });
@@ -148,7 +148,7 @@ describe("tags.controller", () => {
         id: databaseTag.id,
         name: databaseTag.name,
         color: databaseTag.color,
-        author_id: libTests.ALICE.id,
+        authorId: libTests.ALICE.id,
         author: {
           id: libTests.ALICE.id,
           firstname: libTests.ALICE.firstname,
@@ -161,28 +161,28 @@ describe("tags.controller", () => {
       const devTag = await prisma.tag.create({
         data: {
           name: "Web dev",
-          author_id: libTests.ALICE.id,
+          authorId: libTests.ALICE.id,
         }
       });
       const frontTag = await prisma.tag.create({
         data: {
           name: "Frontend",
-          author_id: libTests.ALICE.id,
-          parent_tag_id: devTag.id
+          authorId: libTests.ALICE.id,
+          parentTagId: devTag.id
         }
       });
       const reactTag = await prisma.tag.create({
         data: {
           name: "React",
-          author_id: libTests.ALICE.id,
-          parent_tag_id: frontTag.id
+          authorId: libTests.ALICE.id,
+          parentTagId: frontTag.id
         }
       });
       const svelteTag = await prisma.tag.create({
         data: {
           name: "Svelte",
-          author_id: libTests.ALICE.id,
-          parent_tag_id: frontTag.id
+          authorId: libTests.ALICE.id,
+          parentTagId: frontTag.id
         }
       });
 
@@ -191,12 +191,12 @@ describe("tags.controller", () => {
       assert.partialDeepStrictEqual(tag, {
         id: frontTag.id,
         name: frontTag.name,
-        parent_tag_id: devTag.id,
-        parent_tag: {
+        parentTagId: devTag.id,
+        parentTag: {
           id: devTag.id,
           name: devTag.name
         },
-        children_tags: [
+        childrenTags: [
           { id: reactTag.id, name: reactTag.name },
           { id: svelteTag.id, name: svelteTag.name },
         ]
@@ -220,10 +220,10 @@ describe("tags.controller", () => {
 
       assert.equal(status, 201);
       assert.ok(tag.id);
-      assert.ok(tag.created_at);
-      assert.ok(tag.updated_at);
+      assert.ok(tag.createdAt);
+      assert.ok(tag.updatedAt);
       assert.equal(tag.name, TAG.name);
-      assert.equal(tag.author_id, libTests.ALICE.id);
+      assert.equal(tag.authorId, libTests.ALICE.id);
     });
 
     it("should create a tag with a color", async () => {
@@ -235,17 +235,17 @@ describe("tags.controller", () => {
     });
 
     it("should create a tag that is connected to a parent tag", async () => {
-      const parentTag = await prisma.tag.create({ data: { name: "Sport", author_id: libTests.ALICE.id } });
-      const CHILD_TAG = { name: "Tennis", parent_tag_id: parentTag.id };
+      const parentTag = await prisma.tag.create({ data: { name: "Sport", authorId: libTests.ALICE.id } });
+      const CHILD_TAG = { name: "Tennis", parentTagId: parentTag.id };
 
       const { data: childTag } = await aliceRequester.post("/tags", CHILD_TAG);
 
-      assert.equal(childTag.parent_tag_id, parentTag.id);
+      assert.equal(childTag.parentTagId, parentTag.id);
     });
 
     it("should reject the request if the name is already taken", async () => {
       const TAKEN_NAME = "Sport";
-      await prisma.tag.create({ data: { name: TAKEN_NAME, author_id: libTests.ALICE.id } });
+      await prisma.tag.create({ data: { name: TAKEN_NAME, authorId: libTests.ALICE.id } });
 
       const { status } = await aliceRequester.post("/tags", { name: TAKEN_NAME });
 
@@ -253,7 +253,7 @@ describe("tags.controller", () => {
     });
 
     it("should reject the request if the provided parent tag does not exist", async () => {
-      const TAG = { name: "Tag avec un parent qui n'existe pas", parent_tag_id: 42 };
+      const TAG = { name: "Tag avec un parent qui n'existe pas", parentTagId: 42 };
 
       const { status } = await aliceRequester.post("/tags", TAG);
 
@@ -268,7 +268,7 @@ describe("tags.controller", () => {
       tagToUpdate = await prisma.tag.create({
         data: {
           name: "Tag à mettre à jour",
-          author_id: libTests.ALICE.id
+          authorId: libTests.ALICE.id
         }
       });
     });
@@ -322,7 +322,7 @@ describe("tags.controller", () => {
 
   describe("[DELETE] /api/tags/:id", () => {
     it("should delete the tags from the database", async () => {
-      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: libTests.ALICE.id } });
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", authorId: libTests.ALICE.id } });
 
       const { status } = await aliceRequester.delete(`/tags/${tag.id}`);
 
@@ -332,7 +332,7 @@ describe("tags.controller", () => {
     });
 
     it("should delete the tag if the requester is an author that created the tag", async () => {
-      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: libTests.ALICE.id } });
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", authorId: libTests.ALICE.id } });
 
       const { status } = await aliceRequester.delete(`/tags/${tag.id}`);
 
@@ -342,7 +342,7 @@ describe("tags.controller", () => {
     it("should return a 403 when the requester is an author that is NOT the creator of the tag", async () => {
 
       // Alice crée un tag
-      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", author_id: libTests.ALICE.id } });
+      const tag = await prisma.tag.create({ data: { name: "Niveau à supprimer", authorId: libTests.ALICE.id } });
 
       // Bob essaye de supprime le tag
       const bobRequester = await libTests.loggedRequester(libTests.BOB);

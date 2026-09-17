@@ -98,6 +98,7 @@ export async function register(user: TestUser) {
     throw new Error("Failed to create user");
   }
 
+  // update user id
   user.id = newUser.id;
 }
 

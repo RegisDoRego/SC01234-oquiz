@@ -29,8 +29,8 @@ model User {
   lastname  String @db.VarChar(128)
   password  String @db.VarChar(256)
 
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("createdAt") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updatedAt") @db.Timestamptz
 
   role Role @default(member)
 
@@ -49,8 +49,8 @@ model Level {
 
   name String @unique @db.VarChar(50)
 
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("createdAt") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updatedAt") @db.Timestamptz
 
   questions Question[]
 
@@ -64,11 +64,11 @@ model Quiz {
   title       String
   description String?
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
-  author    User @relation(fields: [author_id], references: [id])
-  author_id Int
+  author    User @relation(fields: [authorId], references: [id])
+  authorId Int
 
   questions Question[]
   tags      QuizHasTag[]
@@ -83,18 +83,18 @@ model Question {
   id          Int     @id @default(autoincrement())
   description String
   anecdote    String?
-  wiki_link   String?
+  wikiLink   String?
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
-  quiz    Quiz @relation(fields: [quiz_id], references: [id])
-  quiz_id Int
+  quiz    Quiz @relation(fields: [quizId], references: [id])
+  quizId Int
 
   choices Choice[]
 
-  level    Level? @relation(fields: [level_id], references: [id])
-  level_id Int?
+  level    Level? @relation(fields: [levelId], references: [id])
+  levelId Int?
 
   @@map("questions")
 }
@@ -104,13 +104,13 @@ model Question {
 model Choice {
   id          Int     @id @default(autoincrement())
   description String
-  is_valid    Boolean
+  isValid    Boolean
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
-  question    Question @relation(fields: [question_id], references: [id])
-  question_id Int
+  question    Question @relation(fields: [questionId], references: [id])
+  questionId Int
 
   @@map("choices")
 }
@@ -122,18 +122,18 @@ model Tag {
   name  String  @unique
   color String? @default("#ffffff") @db.VarChar(7) // optionnel, couleur par défaut blanc
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
   // 1 Tag est créé par 1 auteur (User) 
   // 1 auteur (User) édite N Tag
-  author    User @relation(fields: [author_id], references: [id])
-  author_id Int
+  author    User @relation(fields: [authorId], references: [id])
+  authorId Int
 
-  parent_tag    Tag? @relation("TagHasSubTag", fields: [parent_tag_id], references: [id])
-  parent_tag_id Int?
+  parentTag    Tag? @relation("TagHasSubTag", fields: [parentTagId], references: [id])
+  parentTagId Int?
 
-  children_tags Tag[] @relation("TagHasSubTag")
+  childrenTags Tag[] @relation("TagHasSubTag")
 
   quizzes QuizHasTag[]
 
@@ -143,13 +143,13 @@ model Tag {
 // ---
 
 model QuizHasTag {
-  quiz    Quiz @relation(fields: [quiz_id], references: [id])
-  quiz_id Int
+  quiz    Quiz @relation(fields: [quizId], references: [id])
+  quizId Int
 
-  tag    Tag @relation(fields: [tag_id], references: [id])
-  tag_id Int
+  tag    Tag @relation(fields: [tagId], references: [id])
+  tagId Int
 
-  @@id([quiz_id, tag_id])
+  @@id([quizId, tagId])
   @@map("quiz_has_tag")
 }
 
@@ -158,16 +158,16 @@ model QuizHasTag {
 model Attempt {
   id        Int @id @default(autoincrement())
   score     Int
-  max_score Int
+  maxScore Int
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
-  user    User @relation(fields: [user_id], references: [id])
-  user_id Int
+  user    User @relation(fields: [userId], references: [id])
+  userId Int
 
-  quiz    Quiz @relation(fields: [quiz_id], references: [id])
-  quiz_id Int
+  quiz    Quiz @relation(fields: [quizId], references: [id])
+  quizId Int
 
   @@map("attempts")
 }
@@ -187,12 +187,12 @@ model RefreshToken {
   consumed  Boolean @default(false) // token utilisé ou pas
 
   // relation : https://www.prisma.io/docs/orm/v7/prisma-schema/data-model/relations/relation-mode
-  user_id Int // foreign key
-  user    User @relation(fields: [user_id], references: [id]) // Alias vers User
+  userId Int // foreign key
+  user    User @relation(fields: [userId], references: [id]) // Alias vers User
 
-  issued_at  DateTime @default(now())
-  expires_at DateTime
+  issuedAt  DateTime @default(now())
+  expiresAt DateTime
 
-  @@unique([user_id], where: { consumed: false }) // contrainte unique sur [user_id + consumed: false] --> un seul token valide par utilisateur
+  @@unique([userId], where: { consumed: false }) // contrainte unique sur [userId + consumed: false] --> un seul token valide par utilisateur
   @@map("refresh_tokens")
 }
