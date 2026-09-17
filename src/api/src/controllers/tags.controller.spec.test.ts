@@ -7,7 +7,7 @@ import { Tag } from "../../generated/prisma/client.ts";
 import * as libTests from '../../test/index.ts';
 // lib tokens pour manipuler les tokens
 
-describe("tag.controller", () => {
+describe("tags.controller", () => {
   let aliceRequester: AxiosInstance;
 
   beforeEach(async () => {
@@ -70,7 +70,8 @@ describe("tag.controller", () => {
     describe("parameters: author_id", () => {
       it("should only return the tags from the requested user", async () => {
 
-        await libTests.registerAndLogUser(libTests.BOB);
+        await libTests.register(libTests.BOB);
+        await libTests.logUser(libTests.BOB);
 
         await prisma.tag.create({ data: { name: "Tag from user 1", author_id: libTests.ALICE.id } });
         await prisma.tag.create({ data: { name: "Tag from user 2", author_id: libTests.BOB.id } });

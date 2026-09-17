@@ -11,6 +11,7 @@ import swaggerUi from "swagger-ui-express";
 
 export const router = Router();
 
+// Avant isConnected pour rendre la page publique
 // documentation swagger
 const specification = swaggerJsdoc({
   definition: {

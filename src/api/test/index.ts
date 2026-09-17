@@ -1,7 +1,6 @@
-import axios, { AxiosResponse, AxiosInstance } from 'axios';
-
 // import du .env pour le numéro de port
 import "dotenv/config";
+import axios, { AxiosResponse, AxiosInstance } from 'axios';
 import { config } from "../config.ts";
 import { Role } from '../generated/prisma/enums.ts';
 import argon2 from 'argon2';
@@ -16,6 +15,7 @@ export const requester: AxiosInstance = axios.create({
   baseURL: apiBaseUrl,
   validateStatus: () => true // résoult les Promise de réponse des requetes
 });
+
 
 // --------------------------------
 // définition d'un utilisateur de test
@@ -101,12 +101,11 @@ export async function register(user: TestUser) {
   user.id = newUser.id;
 }
 
-// --------------------------------
-// log l'utilisateur et retourne son access cookies et refresh cookie
-// --------------------------------
-export async function registerAndLogUser(user: TestUser): Promise<LogginCookies> {
 
-  await register(user);
+// --------------------------------
+// connecte un utilisateur et retourne son access cookies et son refresh cookie
+// --------------------------------
+export async function logUser(user: TestUser): Promise<LogginCookies> {
 
   // requete login
   const response = await requester.post("/auth/login", { email: user.email, password: user.password });
@@ -125,10 +124,17 @@ export async function registerAndLogUser(user: TestUser): Promise<LogginCookies>
   return { accessCookie, refreshCookie };
 }
 
-export async function loggedRequester(user: TestUser): Promise<AxiosInstance> {
-  const loginCookies: LogginCookies = await registerAndLogUser(user);
 
-  // Conserver uniquement "nom=valeur", sans les attributs.
+// --------------------------------
+// crée une AxiosInstance (pour envoyer des requêtes de test) avec les cookies de login d'un utilisateur
+// --------------------------------
+export async function loggedRequester(user: TestUser): Promise<AxiosInstance> {
+
+  await register(user);
+
+  const loginCookies: LogginCookies = await logUser(user);
+
+  // Conserver uniquement "nom=valeur", sans les options.
   const accessCookie = loginCookies.accessCookie.split(";")[0];
   const refreshCookie = loginCookies.refreshCookie.split(";")[0];
 
@@ -136,7 +142,7 @@ export async function loggedRequester(user: TestUser): Promise<AxiosInstance> {
     throw new Error("Cookies de connexion manquants");
   }
 
-  const requester: AxiosInstance = axios.create({
+  const userRequester: AxiosInstance = axios.create({
     baseURL: apiBaseUrl,
     validateStatus: () => true, // résoult les Promise de réponse des requetes
     headers: {
@@ -145,8 +151,9 @@ export async function loggedRequester(user: TestUser): Promise<AxiosInstance> {
     }
   });
 
-  return requester;
+  return userRequester;
 }
+
 
 // ===========
 // ** UTILS **

@@ -20,6 +20,8 @@ enum Role {
   admin
 }
 
+// ---
+
 model User {
   id        Int    @id @default(autoincrement())
   email     String @unique @db.VarChar(128)
@@ -40,6 +42,8 @@ model User {
   @@map("users")
 }
 
+// ---
+
 model Level {
   id Int @id @default(autoincrement())
 
@@ -52,6 +56,8 @@ model Level {
 
   @@map("levels")
 }
+
+// ---
 
 model Quiz {
   id          Int     @id @default(autoincrement())
@@ -70,6 +76,8 @@ model Quiz {
 
   @@map("quizzes")
 }
+
+// ---
 
 model Question {
   id          Int     @id @default(autoincrement())
@@ -91,6 +99,8 @@ model Question {
   @@map("questions")
 }
 
+// ---
+
 model Choice {
   id          Int     @id @default(autoincrement())
   description String
@@ -104,6 +114,8 @@ model Choice {
 
   @@map("choices")
 }
+
+// ---
 
 model Tag {
   id    Int     @id @default(autoincrement())
@@ -128,6 +140,8 @@ model Tag {
   @@map("tags")
 }
 
+// ---
+
 model QuizHasTag {
   quiz    Quiz @relation(fields: [quiz_id], references: [id])
   quiz_id Int
@@ -138,6 +152,8 @@ model QuizHasTag {
   @@id([quiz_id, tag_id])
   @@map("quiz_has_tag")
 }
+
+// ---
 
 model Attempt {
   id        Int @id @default(autoincrement())
@@ -156,8 +172,14 @@ model Attempt {
   @@map("attempts")
 }
 
+// ---
+
 // 1 RefreshToken référence 1 User
 // 1 User possède 0 ou 1 RefreshToken
+// ---
+// FIXME Attention ce modèle est une version simple où un utilisateur ne peux se connecter qu'avec un seul appareil à la fois !
+// pour se protéger du vol de token + autoriser plusieurs connexions à la fois il faut ajouter la gestion de sessions utilisateur dans le modèle.
+// Pour aller plus loin : https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2
 model RefreshToken {
   id Int @id @default(autoincrement())
 

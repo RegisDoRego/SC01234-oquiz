@@ -1,5 +1,5 @@
 // On importe le test runner
-import { beforeEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 // On importe la bibliothèque d'assertion
 import assert from "node:assert";
 // On importe prisma pour pouvoir faire les opérations sur la BDD
@@ -8,7 +8,6 @@ import { prisma } from "../models/index.ts";
 import * as libTests from '../../test/index.ts';
 // lib tokens pour manipuler les tokens
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "../lib/tokens.ts";
-import { AxiosInstance } from "axios";
 
 
 // =========================
@@ -207,8 +206,9 @@ describe("tag.controller", () => {
   describe("[POST] /api/auth/logout", () => {
 
     it("Should logout user", async () => {
-      
-      const loginCookies = await libTests.registerAndLogUser(libTests.ALICE);
+
+      await libTests.register(libTests.ALICE);
+      const loginCookies = await libTests.logUser(libTests.ALICE);
 
       // logout sans accessToken --> attendu 401
       let response = await libTests.requester.post("/auth/logout", { /* body vide */ }, {});
@@ -244,8 +244,8 @@ describe("tag.controller", () => {
 
     it("Should refresh tokens", async () => {
 
-      const loginCookies = await libTests.registerAndLogUser(libTests.ALICE);
-
+      await libTests.register(libTests.ALICE);
+      const loginCookies = await libTests.logUser(libTests.ALICE);
 
       // Act
       let response = await libTests.requester.post("/auth/refresh", { /* body vide */ }, {
