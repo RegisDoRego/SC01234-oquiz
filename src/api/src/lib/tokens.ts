@@ -223,15 +223,15 @@ export function clearCookieInResponse(res: Response, cookie: Cookie): void {
 
 
 // --------------------------------
-// consomme les token d'un user_id
+// consomme les token d'un userId
 // --------------------------------
 export async function revokeAllUserRefreshTokensInTx(tx: Prisma.TransactionClient, user: User): Promise<void> {
 
   // exécute la requete UPDATE sur la transaction passée en argument
-  // modifie le user_id qui a un consummed à false, et le passe à true
+  // modifie le userId qui a un consummed à false, et le passe à true
   await tx.refreshToken.updateMany({
     where: {
-      user_id: user.id,
+      userId: user.id,
       consumed: false
     },
     data: {
@@ -242,35 +242,35 @@ export async function revokeAllUserRefreshTokensInTx(tx: Prisma.TransactionClien
 
 
 // --------------------------------
-// supprime les token consommé et expirés d'un user_id
+// supprime les token consommé et expirés d'un userId
 // --------------------------------
 export async function clearUserRefreshTokenInTx(tx: Prisma.TransactionClient, user: User): Promise<void> {
 
   const now = new Date();
   // requete DELETE dans la transaction
-  // supprime tous les token de l'user_id qui sont consommés et la date d'expiration inférieur à now
+  // supprime tous les token de l'userId qui sont consommés et la date d'expiration inférieur à now
   await tx.refreshToken.deleteMany({
     where: {
-      user_id: user.id,
+      userId: user.id,
       consumed: true,
-      expires_at: { lt: now } // lt --> less than
+      expiresAt: { lt: now } // lt --> less than
     }
   });
 }
 
 
 // --------------------------------
-// crée un refresh token pour user_id
+// crée un refresh token pour userId
 // --------------------------------
 // la création se fait dans une transaction : argument tx
 export async function createRefreshTokenInTx(tx: Prisma.TransactionClient, user: User, token: Token): Promise<void> {
 
-  // crée un noouveau refresh token pour le user_id avec le hash du token et sa date d'expiration
+  // crée un noouveau refresh token pour le userId avec le hash du token et sa date d'expiration
   await tx.refreshToken.create({
     data: {
-      user_id: user.id,
+      userId: user.id,
       tokenHash: getTokenHash(token.content),
-      expires_at: new Date(Date.now() + token.expiresInMS),
+      expiresAt: new Date(Date.now() + token.expiresInMS),
     },
   });
 }

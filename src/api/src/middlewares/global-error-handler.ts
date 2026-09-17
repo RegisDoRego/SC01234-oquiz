@@ -4,6 +4,9 @@ import z from "zod";
 import { HttpClientError } from "../lib/errors.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
+// Plusieurs façon d'appeler ce middleware :
+// - dans un controlleur en amont, `next(error)`
+// - depuis Express 5, il suffit de throw une erreur dans un controlleur async pour que l'erreur soit transmise ici
 export function globalErrorHandler(error: Error, req: Request, res: Response, next: NextFunction) { // 4 arguments, c'est spécifique à Express et c'est obligatoire
 
   // 1) Erreurs de validation Zod 
