@@ -3,4 +3,6 @@ export const config = {
   dbUrl: process.env.DATABASE_URL ?? "postgresql://postgres:randompassword@localhost:5432/oquiz",
   jwtSecret: process.env.JWT_SECRET ?? "",
   allowedOrigins: process.env.ALLOWED_ORIGINS ?? "*",
+  logLevel: process.env.LOG_LEVEL ?? "http",
+  nodeEnv: process.env.NODE_ENV ?? "",
 };

@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import z from "zod";
 import { HttpClientError } from "../lib/errors.ts";
+import { logger } from "../lib/logger.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 // Plusieurs façon d'appeler ce middleware :
@@ -11,7 +12,13 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
 
   // 1) Erreurs de validation Zod 
   if (error instanceof z.ZodError) {
-    console.info('ZodError', error);
+    // console.info('ZodError', error);
+    // log de l'erreur, niveau "error"
+    // avec dans les meta données, l'erreur zod + la cause si déterminée
+    logger.error("Zod error", {
+      error: z.prettifyError(error),
+      cause: error.cause ?? ''
+    });
 
     return res.status(400).json({
       error: z.prettifyError(error),
@@ -22,7 +29,11 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
 
   // 2) Erreur JWT token expiré
   if (error instanceof jwt.TokenExpiredError) {
-    console.info('TokenExpiredError', error);
+    // console.info('TokenExpiredError', error);
+    logger.error("JWT error", {
+      error: error.message,
+      cause: error.cause ?? ''
+    });
 
     return res.status(401).json({
       error: error.message,
@@ -35,7 +46,12 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
   // - ex : throw new NotFoundError()
   // - ex : throw new ConflictError()
   if (error instanceof HttpClientError) {
-    console.info('HttpClientError', error); // Niveau info pour la traçabilité
+    // console.info('HttpClientError', error); // Niveau info pour la traçabilité
+    logger.error("HTTP error", {
+      error: error.message,
+      status: error.status ?? '',
+      stack: error.stack ?? ''
+    });
 
     return res.status(error.status).json({
       error: error.message,
@@ -45,7 +61,12 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
   }
 
   // Si l'erreur arrive à ce stade, il faut la logger avec un niveau approprié
-  console.error('Internal server error', error);
+  // console.error('Internal server error', error);
+  logger.error("JWT error", {
+    error: error.message,
+    cause: error.cause ?? '',
+    stack: error.stack ?? ''
+  });
 
   // 4) Gérer toutes les erreurs suivantes : code 500
   // Toutes les erreurs non traitées au dessus
