@@ -5,6 +5,7 @@ import { notFoundMiddleware } from "./middlewares/not-found.middleware.ts";
 import { globalErrorHandler } from "./middlewares/global-error-handler.ts";
 import { config } from "../config.ts";
 import cookieParser from "cookie-parser";
+
 import { xss } from 'express-xss-sanitizer';
 import helmet from "helmet";
 

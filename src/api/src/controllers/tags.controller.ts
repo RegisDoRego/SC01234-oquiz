@@ -26,6 +26,7 @@ export async function getAllTags(req: Request, res: Response) {
   // Get tags from database
   const tags = await prisma.tag.findMany(
     {
+      // paramètres pour faire des recherches avancées (des filtres) avec prisma
       // ...() --> ajoute le résultat des parenthèeses seulement si ok
       // authorId && { where: { authorId } } --> si authorId existe, retourne { where: { authorId } }
       ...(authorId && { where: { authorId } }),
@@ -94,8 +95,8 @@ export async function createTag(req: AuthenticatedRequest, res: Response) {
       data: {
         name,
         authorId: userId,
-        ...(color && { color }),
-        ...(parentTagId && { parentTagId })
+        ...(color && { color }), // si color est défini --> ajoute { color } dans la requete d'insertion
+        ...(parentTagId && { parentTagId }) // si parentTagId est définit --> ajoute { parentTagId } dans la requetye
       }
     });
 
@@ -133,8 +134,8 @@ export async function updateTag(req: AuthenticatedRequest, res: Response) {
     where: { id: tagId },
     data: {
       // pour modifier les champs (si l'utilisateur rempli les valeurs)
-      // conserve la valeur null si explicite dans le json. exemple : { "color": null } --> couleur passe a null
       ...(name && { name }),
+      // conserve la valeur null si explicite dans le json. exemple : { "color": null } --> couleur passe a null
       ...(color !== undefined && { color }),
       ...(parentTagId !== undefined && { parentTagId }),
     }
@@ -185,8 +186,8 @@ function assertUserCanManageTag(tag: Tag, req: AuthenticatedRequest) {
 // vérifie que le nom du tag n'existe pas déjà
 // --------------------------------
 async function assertUniqueName(name: string) {
-  const alreadyTakenName = !! await prisma.tag.count({ where: { name } });
-  if (alreadyTakenName) { throw new ConflictError("Tag name is already taken"); }
+  const alreadyTakenName = await prisma.tag.count({ where: { name } });
+  if (1 == alreadyTakenName) { throw new ConflictError("Tag name is already taken"); }
 }
 
 // --------------------------------

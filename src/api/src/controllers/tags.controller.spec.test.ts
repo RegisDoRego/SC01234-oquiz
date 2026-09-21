@@ -292,7 +292,15 @@ describe("tags.controller", () => {
     });
 
     it("should update the color", async () => {
-      // TODO
+      const NEW_COLOR = "#F0F";
+
+      const { status, data: tag } = await aliceRequester.patch(`/tags/${tagToUpdate.id}`, { color: NEW_COLOR });
+
+      assert.equal(status, 200);
+      assert.equal(tag.color, NEW_COLOR);
+
+      const updatedTag = await prisma.tag.findUniqueOrThrow({ where: { id: tagToUpdate.id } });
+      assert.equal(updatedTag.color, NEW_COLOR);
     });
 
     it("should update the parent tag", async () => {
@@ -361,4 +369,3 @@ describe("tags.controller", () => {
     });
   });
 });
-
