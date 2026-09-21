@@ -11,9 +11,9 @@ services:
   mongodb: # nom du container
     image: mongo:8.0 # l'image utilisée pour démarrer le container
     restart: unless-stopped
-    environment:
+    # environment:
       # Hack pour contournement TCMalloc avec noyaux Linux recents.
-      GLIBC_TUNABLES: glibc.pthread.rseq=1
+      # GLIBC_TUNABLES: glibc.pthread.rseq=1
     networks:
       - log-service-network
     ports:

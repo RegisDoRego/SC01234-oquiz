@@ -1,18 +1,25 @@
 import "dotenv/config";
 import { config }  from './config.ts';
-
-import * as logService from './src/services/log.service.ts'
+import express from "express";
+import { app } from "./app.ts"
 
 console.log(config.mongodbUrl);
 
+app.use(express.json());
+
 // insérer un nouveau doc dans mongo
 
-const log: logService.LogDocument = {
-  data: "Hello world!"
-}
+// const log: logService.LogDocument = {
+//   data: "Hello world!"
+// }
 
-const response = await logService.createLog(log);
+// const response = await logService.createLog(log);
 
-console.log(JSON.stringify(response));
+// console.log(JSON.stringify(response));
 
-// TODO lancer express
+
+app.listen(config.port, () => {
+
+  console.log(`🚀 Server ready http://localhost:${config.port}`);
+  
+});
