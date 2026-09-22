@@ -11,5 +11,6 @@ router.get("/logs", logController.getLogs);
 
 // GET /api/logs/:id --> récupérer un log en particulier selon son id
 router.get("/logs/:id", logController.getLogById);
+router.get("/logs/:option", logController.getLogs);
 
 router.post("/logs/batch", logController.createBatch);

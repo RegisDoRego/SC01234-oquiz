@@ -1,10 +1,11 @@
 
 // définition d'un document à insérer dans la BDD
 
-import { Collection, Document, ObjectId } from "mongodb";
+import { Collection, Document, LEGAL_TCP_SOCKET_OPTIONS, ObjectId } from "mongodb";
 import { config } from '../../config.ts';
 import * as mongoDB from '../lib/mongodb.ts';
 import * as logValidator from '../validators/log.validator.ts';
+import { string } from "joi";
 
 
 // définition de la structure des documents à insérer dans la BDD
@@ -60,12 +61,13 @@ export async function getLogById(id: string): Promise<LogDocument | null> {
 
 // retourne tous les log de la BDD au format Array<LogDocument>
 // le tableau retourné peut être vide
-export async function getLogs(): Promise<Array<LogDocument>> {
+export async function getLogs(option): Promise<Array<LogDocument>> {
+  const searchOption: logValidator.LogOptions = 
 
   // recherche dans la BDD tous les document, puis transforme le resultat en tableau
   // const result = await collection.find({}).toArray();
   // return result;
-  return await collection.find({}).toArray(); // même instructon en plus court
+  return await collection.find({ option: searchOption }).toArray(); // même instructon en plus court
 }
 
 export async function createBatch(logs: LogDocument): Promise<LogDocument> {

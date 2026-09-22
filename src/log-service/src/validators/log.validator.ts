@@ -51,3 +51,18 @@ export const BatchSchema = z.object({
 })
 
 export type Logs = z.infer<typeof BatchSchema>;
+
+export const Options: z.ZodEnum = z.enum([
+  "service",
+  "level",
+  "environment",
+  "userId",
+  "requestId",
+  "sessionId",
+  "limit",
+  "offset",
+  "startDate",
+  "endDate"
+])
+
+export type LogOptions = z.infer<typeof Options>;

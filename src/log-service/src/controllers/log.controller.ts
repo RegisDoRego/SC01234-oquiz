@@ -21,7 +21,7 @@ export async function createLog(req: Request, res: Response) {
 
 export async function getLogs(req: Request, res: Response) {
   
-  const result = await logService.getLogs();
+  const result = await logService.getLogs(req.params.option);
   
   res.status(200).json(result);
 }
