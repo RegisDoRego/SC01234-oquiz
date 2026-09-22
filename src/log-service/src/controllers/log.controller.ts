@@ -29,8 +29,6 @@ export async function getLogs(req: Request, res: Response) {
 
 export async function getLogById(req: Request, res: Response) {
   
-  console.log("CONTROLLER GET LOG BY ID");
-
   // 1. récupérer et valider l'id dans les params de la requete
   const params = await logValidator.IdSchema.parseAsync(req.params);
   
