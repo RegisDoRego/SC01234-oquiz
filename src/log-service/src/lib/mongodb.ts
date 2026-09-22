@@ -18,6 +18,9 @@ export async function connect(): Promise<MongoClient> {
   client = new MongoClient(config.mongodbUrl);
   await client.connect();
   
+  // const db = client.db();
+  // const collection = db.collection(config.mongodbCollection);
+
   return client;
 }
 

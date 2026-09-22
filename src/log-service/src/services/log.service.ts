@@ -21,3 +21,23 @@ export async function createLog(log: LogDocument): Promise<LogDocument> {
   // si l'insertion s'et bien passée, log._id contient l'id du document ajouté dans la BDD
   return log;
 }
+
+export async function getAllLogs(log: LogDocument) {
+
+  const client = await mongoDB.connect();
+
+  await client.db().collection(config.mongodbCollection).find({});
+
+  return log;
+}
+
+export async function getLogById(req: Request, res: Response, log: LogDocument) {
+
+  const id:string = req.params.id;
+
+  const client = await mongoDB.connect();
+
+  await client.db().collection(config.mongodbCollection).find({ _id: ObjectId(`${id}`) });
+
+  return log;
+}

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { router as logRouter } from "../routes/logs.routes.ts";
+import { router as logRouter } from "./logs.routes.ts";
 
 export const router = Router();
 
