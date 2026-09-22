@@ -7,7 +7,9 @@
     "docker:db-start": "docker compose -f ./docker-compose.yml --env-file=.env.docker up -d",
     "docker:db-stop": "docker compose -f ./docker-compose.yml --env-file=.env.docker down",
     "======= Pour le dev ========": "========================",
-    "dev": "tsx --watch --env-file=.env index.ts"
+    "dev": "tsx --watch --env-file=.env index.ts",
+    "======= Pour les tests ========": "========================",
+    "test:spec": "npx tsx --test --env-file=./test/config/.env.test --import ./test/config/global-setup.ts --experimental-test-isolation=none ./**/*.spec.test.ts"
   },
   "keywords": [],
   "author": "",

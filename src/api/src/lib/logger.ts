@@ -6,8 +6,8 @@ const logDir = path.resolve('./logs'); // dossier où ranger les fichiers logs
 
 // transporter de log HTTP --> vers notre micro-service de log
 const httpTransport = new transports.Http({
-  host: "", // FIXME config.loggerServiceHost,
-  port: 0, // FIXME config.loggerServicePort,
+  host: config.logServiceHost, 
+  port: config.logServicePort,
   path: '/api/logs', // endpoint où envoyer les log en POST HTTP
   level: 'http', // niveau de log traité par le transorteur
 });

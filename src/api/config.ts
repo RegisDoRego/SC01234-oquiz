@@ -5,4 +5,6 @@ export const config = {
   allowedOrigins: process.env.ALLOWED_ORIGINS ?? "*",
   logLevel: process.env.LOG_LEVEL ?? "http",
   nodeEnv: process.env.NODE_ENV ?? "",
+  logServiceHost: process.env.LOG_SERVICE_HOST ?? "",
+  logServicePort: parseInt(process.env.LOG_SERVICE_PORT ?? "0")
 };
