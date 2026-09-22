@@ -45,3 +45,9 @@ export const LogSchema: z.ZodObject = z.looseObject({
   stackTrace: z.string().max(50000).optional(),
 });
 export type Log = z.infer<typeof LogSchema>; // export interface
+
+export const BatchSchema = z.object({
+  logs: z.array(LogSchema)
+})
+
+export type Logs = z.infer<typeof BatchSchema>;

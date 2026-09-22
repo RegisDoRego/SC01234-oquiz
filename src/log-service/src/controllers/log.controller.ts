@@ -45,3 +45,15 @@ export async function getLogById(req: Request, res: Response) {
 
   res.status(200).json(result);
 }
+
+export async function createBatch(req: Request, res: Response) {
+
+  // 1. récupérer le body de la requête et le valider (avec zod)
+  const logs: logValidator.Logs = await logValidator.BatchSchema.parseAsync(req.body);
+
+  // 2. appeler le log service et sa fonction createLog 
+  const result = await logService.createBatch(logs);
+
+  // 3. retourner un résultat
+  res.status(200).json(result);
+}

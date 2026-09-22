@@ -67,3 +67,14 @@ export async function getLogs(): Promise<Array<LogDocument>> {
   // return result;
   return await collection.find({}).toArray(); // même instructon en plus court
 }
+
+export async function createBatch(logs: LogDocument): Promise<LogDocument> {
+
+  const result = await collection.insertOne(logs);
+
+  if (!result || !result.acknowledged) {
+    throw new Error("Failed to create batch");
+  }
+
+  return logs;
+}
