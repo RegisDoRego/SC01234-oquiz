@@ -62,7 +62,7 @@ export function globalErrorHandler(error: Error, req: Request, res: Response, ne
 
   // Si l'erreur arrive à ce stade, il faut la logger avec un niveau approprié
   // console.error('Internal server error', error);
-  logger.error("JWT error", {
+  logger.error("HTTP Client error", {
     error: error.message,
     cause: error.cause ?? '',
     stack: error.stack ?? ''
