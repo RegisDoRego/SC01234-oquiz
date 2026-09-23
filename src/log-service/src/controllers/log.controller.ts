@@ -10,7 +10,7 @@ import * as logValidator from '../validators/log.validator.ts';
 // 3. envoyer la réponse
 export async function maFonction(req: Request, res: Response) { 
   // 1.
-  // reqData ==> req.body (JSON) OU req.params (:id) OU req.query (URL?var_1=...&var_2=...)
+  // const reqData ==> req.body (JSON) OU req.params (:id) OU req.query (URL?var_1=...&var_2=...)
   // const data = await Schema.parseAsync(reqData)
 
   // 2.
@@ -77,4 +77,17 @@ export async function createLogs(req: Request, res: Response) {
 
   // 3. renvoyer la réponse
   res.status(200).json({ message: "success" });
+}
+
+
+export async function getStats(req: Request, res: Response) {
+
+  // 1. récupérer et valider les input (req.query)
+  const queries = await logValidator.StatsSchema.parseAsync(req.query);
+
+  // 2. appeler le service avec en argument les queries
+  const result = await logService.getStats(queries);
+
+  // 3. renvoyer le résultat
+  res.status(200).json(result);
 }
