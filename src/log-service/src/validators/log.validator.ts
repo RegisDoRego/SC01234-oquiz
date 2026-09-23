@@ -26,7 +26,7 @@ export type LogLevel = z.infer<typeof Levels>;
 // object() --> supprime les autres propriétés non définies 
 // looseObject --> accepte des proprités supplémentaires 
 // strictObject() --> lance une erreur si propriétés supplémentaire est détectée 
-export const LogSchema: z.ZodObject = z.looseObject({
+export const LogSchema = z.looseObject({
   // propriétés obligatoires
   level: Levels,
   message: z.string().min(1, "message requis").max(10000, "message trop long"),
@@ -48,12 +48,7 @@ export type Log = z.infer<typeof LogSchema>; // export interface
 
 
 
-export const BatchSchema: z.ZodObject = z.object({
+export const BatchSchema = z.object({
   logs: z.array(LogSchema).min(1, "Log recquis").max(1000, "Trop de logs pour un batch")
 })
 export type Batch = z.infer<typeof BatchSchema>; 
-
-// équivalent
-export interface Batch2 {
-  logs: Array<Log>;
-}
