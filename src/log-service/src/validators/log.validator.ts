@@ -80,3 +80,26 @@ export const QuerySchema = z.object({
     return startDate <= endDate;
   });
 export type QueryFilter = z.infer<typeof QuerySchema>;
+
+
+
+
+
+export const StatsSchema = z.object({
+  service: z.string().optional(),
+  environment: z.string().optional(),
+  startDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().optional(),
+}).refine(
+  // prend en argument une fonction anomynme qui retourne un bool pour indiquer si les valeur sont valides ou pas
+  ({ startDate, endDate }) => {
+    if (undefined == startDate || undefined == endDate) {
+      // si startData et endDate ne sont pas défini --> return
+      return true;
+    }
+
+    // est-ce que startDate est bien inférieur à endDate
+    // return !startDate || !endDate || startDate <= endDate;
+    return startDate <= endDate;
+  });
+export type StatFilter = z.infer<typeof StatsSchema>;

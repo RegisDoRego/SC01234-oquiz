@@ -99,13 +99,13 @@ export async function getLogs(filters: logValidator.QueryFilter): Promise<LogsWi
   // recherche dans la BDD tous les document, puis transforme le resultat en tableau
   // const result = await collection.find({}).toArray();
   // return result;
-  const logs = await collection.find(mongoFilter)
+  const logs: Array<LogDocument> = await collection.find(mongoFilter)
     .sort({ timestamp: -1, _id: -1 }) // trier les résultats dabord par timestamp, puis si timestamp identique, trie par _id : -1 indique ordre décroissent ; 1 ordre croissant
     .limit(filters.limit) // limiter le nombre max de résultat
     .skip(filters.offset) // ignore les N (filters.offset) premiers résultats
     .toArray(); // même instructon en plus court
 
-    // construit le résultat de la fonction (une instance de LogsWithPagination) avec logs (résultats de la fonction find)
+  // construit le résultat de la fonction (une instance de LogsWithPagination) avec logs (résultats de la fonction find)
   const result: LogsWithPagination = {
     logs, // liste des logs retournés par find
     total: logs.length // nombre de logs 
@@ -126,4 +126,85 @@ export async function createBatch(batch: logValidator.Batch): Promise<InsertMany
   }
 
   return result;
+}
+
+
+
+export interface LogStats {
+  totalLogs: number;
+  logsByLevel: Record<string, number>;
+  logsByService: Record<string, number>;
+  logsByEnvironment: Record<string, number>;
+}
+
+
+
+export async function getStats(filters: logValidator.StatFilter): Promise<LogStats> {
+
+  // Construction du filtre MongoDB
+  const mongoFilter: any = {};
+
+  if (filters.service) mongoFilter.service = filters.service;
+  if (filters.environment) mongoFilter.environment = filters.environment;
+
+  if (filters.startDate || filters.endDate) {
+    mongoFilter.timestamp = {};
+    if (filters.startDate) mongoFilter.timestamp.$gte = filters.startDate;
+    if (filters.endDate) mongoFilter.timestamp.$lte = filters.endDate;
+  }
+
+  // Exécution des agrégations en parallèle
+  const [
+    totalLogs,
+    logsByLevel,
+    logsByService,
+    logsByEnvironment
+  ] = await Promise.all([
+    // Nombre total de logs
+    collection.countDocuments(mongoFilter),
+
+    // Répartition par niveau
+    collection.aggregate([
+      { $match: mongoFilter },
+      { $group: { _id: '$level', count: { $sum: 1 } } }
+    ]).toArray(),
+
+    // Répartition par service (top 20)
+    collection.aggregate([
+      { $match: mongoFilter },
+      { $group: { _id: '$service', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 20 }
+    ]).toArray(),
+
+    // Répartition par environnement
+    collection.aggregate([
+      { $match: mongoFilter },
+      { $group: { _id: '$environment', count: { $sum: 1 } } }
+    ]).toArray()
+  ]);
+
+
+  
+  // Transformation des résultats en format plus lisible
+  const stats: LogStats = {
+    totalLogs,
+
+    logsByLevel: logsByLevel.reduce((acc, item) => {
+      acc[item._id] = item.count;
+      return acc;
+    }, {} as Record<string, number>),
+    
+    logsByService: logsByService.reduce((acc, item) => {
+      acc[item._id] = item.count;
+      return acc;
+    }, {} as Record<string, number>),
+    
+    logsByEnvironment: logsByEnvironment.reduce((acc, item) => {
+      acc[item._id] = item.count;
+      return acc;
+    }, {} as Record<string, number>)
+  };
+
+  return stats;
 }
