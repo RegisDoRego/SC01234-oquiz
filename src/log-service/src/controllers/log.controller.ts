@@ -4,6 +4,23 @@ import * as logService from '../services/log.service.ts';
 import * as logValidator from '../validators/log.validator.ts';
 
 
+// == Structure générale d'une fonction controleur ==
+// 1. valider la requête (req.body OU req.params OU req.query) et récupérer les données
+// 2. appeler le service et transmette les données validées
+// 3. envoyer la réponse
+export async function maFonction(req: Request, res: Response) { 
+  // 1.
+  // reqData ==> req.body (JSON) OU req.params (:id) OU req.query (URL?var_1=...&var_2=...)
+  // const data = await Schema.parseAsync(reqData)
+
+  // 2.
+  // const result = service(data)
+
+  // 3.
+  // res.status(200).json(result)
+}
+
+
 
 export async function createLog(req: Request, res: Response) {
 
@@ -13,7 +30,7 @@ export async function createLog(req: Request, res: Response) {
   // 2. appeler le log service et sa fonction createLog 
   const result = await logService.createLog(log);
 
-  // 3. retourner un résultat
+  // 3. retourner le résultat
   res.status(200).json(result);
 }
 
@@ -21,8 +38,13 @@ export async function createLog(req: Request, res: Response) {
 
 export async function getLogs(req: Request, res: Response) {
 
-  const result = await logService.getLogs();
+  // 1. récupérer et valider les queries de la requete 
+  const queries: logValidator.QueryFilter = await logValidator.QuerySchema.parseAsync(req.query);
 
+  // 2. appeler le service pour chercher les logs
+  const result = await logService.getLogs(queries);
+
+  // 3. envoyer le résultat
   res.status(200).json(result);
 }
 
@@ -51,12 +73,8 @@ export async function createLogs(req: Request, res: Response) {
   const batch: logValidator.Batch = await logValidator.BatchSchema.parseAsync(req.body);
 
   // 2. demander au service d'enregistrer les logs dans la BDD
-  const result = await logService.createBatch(batch);
+  await logService.createBatch(batch);
 
-  if(!result || !result.acknowledged) {
-    // TODO comparer le nombre de logs dans le batch (à enregistrer) avec result.insertedCount --> nombre de document réellement enregistré
-    throw new Error("Failed to save batch");
-  }
-
+  // 3. renvoyer la réponse
   res.status(200).json({ message: "success" });
 }

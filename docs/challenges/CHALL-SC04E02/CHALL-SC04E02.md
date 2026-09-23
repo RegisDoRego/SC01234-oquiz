@@ -43,6 +43,13 @@
     - `service`, `level`, `environment`, `userId`, `requestId`, `sessionId` sont utilisés pour filtrer les logs par ces champs
     - `limit` et `offset` sont utilisés pour la pagination
     - `startDate` et `endDate` sont utilisés pour filtrer les logs par date (après la date de début et avant la date de fin)
+
+Exemple de requête possibles :
+
+- GET http://locahost:4000/api/logs/?service=oquiz --> tous les logs qui concernent le service oquiz
+- GET /api/logs/?service=oquiz&level=warn --> tous les logs qui concernent le service oquiz ET qui sont de niveau "warn"
+- GET /api/logs/?service=oquiz&level=warn&limit=10
+
   - Retour attendu : `logs` (tableau de logs)
 
 ```json

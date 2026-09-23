@@ -1,7 +1,7 @@
 
 // définition d'un document à insérer dans la BDD
 
-import { Collection, Document, InsertManyResult, ObjectId } from "mongodb";
+import { Collection, Document, Filter, InsertManyResult, MongoGCPError, ObjectId, Timestamp } from "mongodb";
 import { config } from '../../config.ts';
 import * as mongoDB from '../lib/mongodb.ts';
 import * as logValidator from '../validators/log.validator.ts';
@@ -58,21 +58,72 @@ export async function getLogById(id: string): Promise<LogDocument | null> {
   return result;
 }
 
-// retourne tous les log de la BDD au format Array<LogDocument>
+
+export interface LogsWithPagination {
+  logs: Array<LogDocument>; // une liste de LogDocument
+  total: number; // le nombre total de log
+}
+
+
+// retourne tous les log de la BDD au format LogsWithPagination
 // le tableau retourné peut être vide
-export async function getLogs(): Promise<Array<LogDocument>> {
+export async function getLogs(filters: logValidator.QueryFilter): Promise<LogsWithPagination> {
+
+  // traduction du QueryFilter en un filtre compréhenssible par mongoDB
+  // mongoFilter : filtre mongoDB --> équivalent d'un where en SQL
+  const mongoFilter: Filter<LogDocument> = {};
+
+  // si dans filers (logValidator.QueryFilter) j'ai une propriété "service" (service est renseigné dans les queries de la requete)
+  // alors, ajouter une proprité "service" dans le mongofFilter ; sa valeur est filters.service
+  if (filters.service) mongoFilter.service = filters.service
+  if (filters.level) mongoFilter.level = filters.level;
+  if (filters.environment) mongoFilter.environment = filters.environment;
+  if (filters.userId) mongoFilter.userId = filters.userId;
+  if (filters.requestId) mongoFilter.requestId = filters.requestId;
+  if (filters.sessionId) mongoFilter.sessionId = filters.sessionId;
+
+  // filter par rapport aux date --> le timestamp des logs
+  if (filters.startDate || filters.endDate) {
+    // si j'ai une valeur pour startDate ou endDate, ajoute dans le mongoFilter, un filtre sur le timestamps
+    mongoFilter.timestamp = {};
+    if (filters.startDate) {
+      // si j'ai une valeur pour startDate --> les timestamps doivent être suppérieur (greater --> $gte) à filters.startData
+      mongoFilter.timestamp.$gte = filters.startDate;
+    }
+    if (filters.endDate) {
+      // si j'ai une valeur pour endDate --> les timestamps doivent être inféreiru (lesser --> $lte) à filters.endData
+      mongoFilter.timestamp.$lte = filters.endDate;
+    }
+  }
 
   // recherche dans la BDD tous les document, puis transforme le resultat en tableau
   // const result = await collection.find({}).toArray();
   // return result;
-  return await collection.find({}).toArray(); // même instructon en plus court
+  const logs = await collection.find(mongoFilter)
+    .sort({ timestamp: -1, _id: -1 }) // trier les résultats dabord par timestamp, puis si timestamp identique, trie par _id : -1 indique ordre décroissent ; 1 ordre croissant
+    .limit(filters.limit) // limiter le nombre max de résultat
+    .skip(filters.offset) // ignore les N (filters.offset) premiers résultats
+    .toArray(); // même instructon en plus court
+
+    // construit le résultat de la fonction (une instance de LogsWithPagination) avec logs (résultats de la fonction find)
+  const result: LogsWithPagination = {
+    logs, // liste des logs retournés par find
+    total: logs.length // nombre de logs 
+  }
+
+  return result;
 }
 
 
 export async function createBatch(batch: logValidator.Batch): Promise<InsertManyResult<LogDocument>> {
 
-  // const result = await collection.insertMany(batch.logs);
-  // return result;
-  // en plus court :
-  return await collection.insertMany(batch.logs);
+  const result = await collection.insertMany(batch.logs);
+
+  if (!result || !result.acknowledged) {
+    // pas de réponse du service, 
+    // TODO comparer le nombre de logs dans le batch (à enregistrer) avec result.insertedCount --> nombre de document réellement enregistré
+    throw new Error("Failed save batch");
+  }
+
+  return result;
 }

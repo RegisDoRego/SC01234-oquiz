@@ -51,4 +51,32 @@ export type Log = z.infer<typeof LogSchema>; // export interface
 export const BatchSchema = z.object({
   logs: z.array(LogSchema).min(1, "Log recquis").max(1000, "Trop de logs pour un batch")
 })
-export type Batch = z.infer<typeof BatchSchema>; 
+export type Batch = z.infer<typeof BatchSchema>;
+
+
+
+
+export const QuerySchema = z.object({
+  service: z.string().optional(),
+  level: z.string().optional(),
+  environment: z.string().optional(),
+  userId: z.string().optional(),
+  requestId: z.string().optional(),
+  sessionId: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(1000).default(100), // FIXME mettre une valeur par défault ?
+  offset: z.coerce.number().int().min(0).max(1000).default(0), // FIXME mettre une valeur par défault ?
+  startDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().optional(),
+}).refine(
+  // prend en argument une fonction anomynme qui retourne un bool pour indiquer si les valeur sont valides ou pas
+  ({ startDate, endDate }) => {
+    if (undefined == startDate || undefined == endDate) {
+      // si startData et endDate ne sont pas défini --> return
+      return true;
+    }
+
+    // est-ce que startDate est bien inférieur à endDate
+    // return !startDate || !endDate || startDate <= endDate;
+    return startDate <= endDate;
+  });
+export type QueryFilter = z.infer<typeof QuerySchema>;
