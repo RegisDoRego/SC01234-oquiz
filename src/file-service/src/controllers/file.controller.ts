@@ -34,3 +34,8 @@ export async function upload(req: Request, res: Response) {
 
   res.status(200).json(filesToSave);
 }
+
+export async function getFile(req: Request, res: Response) {
+
+  res.status(200).send();
+}
