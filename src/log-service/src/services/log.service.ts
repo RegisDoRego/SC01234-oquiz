@@ -1,7 +1,7 @@
 
 // définition d'un document à insérer dans la BDD
 
-import { Collection, Document, ObjectId } from "mongodb";
+import { Collection, Document, InsertManyResult, ObjectId } from "mongodb";
 import { config } from '../../config.ts';
 import * as mongoDB from '../lib/mongodb.ts';
 import * as logValidator from '../validators/log.validator.ts';
@@ -66,4 +66,13 @@ export async function getLogs(): Promise<Array<LogDocument>> {
   // const result = await collection.find({}).toArray();
   // return result;
   return await collection.find({}).toArray(); // même instructon en plus court
+}
+
+
+export async function createBatch(batch: logValidator.Batch): Promise<InsertManyResult<LogDocument>> {
+
+  // const result = await collection.insertMany(batch.logs);
+  // return result;
+  // en plus court :
+  return await collection.insertMany(batch.logs);
 }

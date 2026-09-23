@@ -6,6 +6,9 @@ export const router = Router();
 // POST /api/logs --> enregistrer un nouveau log
 router.post("/logs", logController.createLog);
 
+// POST /api/logs/batch
+router.post("/logs/batch", logController.createLogs);
+
 // GET /api/logs --> récupérer tous les logs
 router.get("/logs", logController.getLogs);
 

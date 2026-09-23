@@ -9,13 +9,28 @@
 {
   "logs": [
     {
-      "_id": "689c8ceb6bc6683cb4e53433",
       "level": "info",
       "message": "mon message",
       "service": "api",
       "environment": "development",
       "timestamp": "2025-08-13T13:02:35.376Z",
       "toto": "lol"
+    },
+    {
+      "level": "info",
+      "message": "mon message",
+      "service": "api",
+      "environment": "development",
+      "timestamp": "2025-08-13T13:02:35.376Z",
+      "titi": "lol 1"
+    },
+    {
+      "level": "info",
+      "message": "mon message",
+      "service": "api",
+      "environment": "development",
+      "timestamp": "2025-08-13T13:02:35.376Z",
+      "tata": "lol 1"
     }
   ]
 }
