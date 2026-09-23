@@ -9,13 +9,28 @@
 {
   "logs": [
     {
-      "_id": "689c8ceb6bc6683cb4e53433",
       "level": "info",
       "message": "mon message",
       "service": "api",
       "environment": "development",
       "timestamp": "2025-08-13T13:02:35.376Z",
       "toto": "lol"
+    },
+    {
+      "level": "info",
+      "message": "mon message",
+      "service": "api",
+      "environment": "development",
+      "timestamp": "2025-08-13T13:02:35.376Z",
+      "titi": "lol 1"
+    },
+    {
+      "level": "info",
+      "message": "mon message",
+      "service": "api",
+      "environment": "development",
+      "timestamp": "2025-08-13T13:02:35.376Z",
+      "tata": "lol 1"
     }
   ]
 }
@@ -28,6 +43,13 @@
     - `service`, `level`, `environment`, `userId`, `requestId`, `sessionId` sont utilisés pour filtrer les logs par ces champs
     - `limit` et `offset` sont utilisés pour la pagination
     - `startDate` et `endDate` sont utilisés pour filtrer les logs par date (après la date de début et avant la date de fin)
+
+Exemple de requête possibles :
+
+- GET http://locahost:4000/api/logs/?service=oquiz --> tous les logs qui concernent le service oquiz
+- GET /api/logs/?service=oquiz&level=warn --> tous les logs qui concernent le service oquiz ET qui sont de niveau "warn"
+- GET /api/logs/?service=oquiz&level=warn&limit=10
+
   - Retour attendu : `logs` (tableau de logs)
 
 ```json
