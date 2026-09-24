@@ -1,0 +1,15 @@
+@baseUrl = http://localhost:5000
+
+### Envoyer une image JPEG
+POST {{baseUrl}}/api/files
+Content-Type: multipart/form-data; boundary=UploadBoundary
+
+--UploadBoundary
+Content-Disposition: form-data; name="image"; filename="panda.jpg"
+Content-Type: image/jpeg
+
+< ./panda.jpg
+--UploadBoundary--
+
+# alternative avec curl dans un terminal
+curl -X POST "http://localhost:5000/api/files" -F "image=@./panda.jpg;type=image/jpeg" 
