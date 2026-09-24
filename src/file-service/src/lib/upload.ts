@@ -6,6 +6,10 @@ import crypto from "node:crypto";
 export const uploadDir = path.resolve("./uploads");
 
 export const formParser = formidable({
+
+  // FIXME --> filtrer les fichiers reçus selon leur extension, mimetype, taille, etc. refuser certains fichiers selon des critères pré-définis
+  // --> voir IncomingForm du module Formidable
+
   uploadDir,
   createDirsFromUploads: true, // créer les dossier s'ils n'existent pas
   keepExtensions: true, // conserve les extention des noms de fichier
