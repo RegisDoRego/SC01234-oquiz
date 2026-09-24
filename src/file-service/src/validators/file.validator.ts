@@ -46,3 +46,4 @@ export const QuerySchema = z.object({
     }
   }).optional(),
 })
+export type SharpQuery = z.infer<typeof QuerySchema>

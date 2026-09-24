@@ -12,6 +12,12 @@ import { AuthenticatedRequest } from "../@types/express.js";
 // --------------------------------
 export async function getAllTags(req: Request, res: Response) {
 
+  if (req.logger) {
+    // utilise le logger injecté dans la requete
+    // en plus du message "Requete register", le logger va ajouter le requestId de la requete
+    req.logger.http("Get all tags..");
+  }
+
   // BONUS : on améliore la route avec quelques query params :
   // GET /api/tags  ?limit=10  &page=2  &authorId=1  &order=name:asc  
 

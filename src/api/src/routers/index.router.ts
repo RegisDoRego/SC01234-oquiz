@@ -4,6 +4,7 @@ import { router as authRouter } from "./auth.router.ts";
 import { router as levelsRouter } from "./levels.router.ts";
 import { router as tagRouter } from "./tag.router.ts";
 import { router as usersRouter } from "./users.router.ts";
+import { router as fileRouter } from "./files.router.ts";
 
 import path from "node:path";
 import swaggerJsdoc from "swagger-jsdoc";
@@ -28,6 +29,7 @@ const specification = swaggerJsdoc({
 // Documentation accessible a http://<API_BASE_URL>/api/api-docs.
 router.use("/api-docs", swaggerUi.serve, swaggerUi.setup(specification));
 
+router.use(fileRouter); // FIXME déclarer ce router après isConnected
 
 router.use(authRouter);
 

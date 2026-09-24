@@ -10,15 +10,29 @@ import { logger } from "../lib/logger.ts";
 // - depuis Express 5, il suffit de throw une erreur dans un controlleur async pour que l'erreur soit transmise ici
 export function globalErrorHandler(error: Error, req: Request, res: Response, next: NextFunction) { // 4 arguments, c'est spécifique à Express et c'est obligatoire
 
+
   // 1) Erreurs de validation Zod 
   if (error instanceof z.ZodError) {
     // console.info('ZodError', error);
     // log de l'erreur, niveau "error"
     // avec dans les meta données, l'erreur zod + la cause si déterminée
-    logger.error("Zod error", {
-      error: z.prettifyError(error),
-      cause: error.cause ?? ''
-    });
+
+    if (req.logger) {
+      // si un logger est injecté dans la requete, je l'utilise
+      // req.logger possède l'id de la requete qui a échoué
+      // l'id est systématiquement loggé avec req.logger
+      req.logger.error("Zod error", {
+        error: z.prettifyError(error),
+        cause: error.cause ?? ''
+      });
+    } else {
+      // sinon j'utilise le logger de la lib
+      logger.error("Zod error", {
+        error: z.prettifyError(error),
+        cause: error.cause ?? ''
+      });
+    }
+
 
     return res.status(400).json({
       error: z.prettifyError(error),

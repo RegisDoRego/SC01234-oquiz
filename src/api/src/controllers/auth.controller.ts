@@ -14,6 +14,12 @@ import { getAuthenticatedUser } from "./utils.ts";
 // --------------------------------
 export async function register(req: Request, res: Response) {
 
+  if(req.logger) {
+    // utilise le logger injecté dans la requete
+    // en plus du message "Requete register", le logger va ajouter le requestId de la requete
+    req.logger.http("Requete register");
+  }
+
   // schema attendu du body
   const registerUserBodySchema = z.object({
     firstname: z.string().min(1),

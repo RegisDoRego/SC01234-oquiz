@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 
 import { xss } from 'express-xss-sanitizer';
 import helmet from "helmet";
+import { logMiddleware } from "./middlewares/log.middleware.ts";
 
 export const app = express();
 
@@ -31,6 +32,8 @@ app.use(express.json());
 
 // pour lire les cookies plus facilement
 app.use(cookieParser()); 
+
+app.use(logMiddleware);
 
 // je branche le middleware apiRouter sur la router "/api"
 /// https://expressjs.com/fr/5x/guide/using-middleware/

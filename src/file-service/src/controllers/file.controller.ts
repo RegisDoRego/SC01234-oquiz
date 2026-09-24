@@ -7,7 +7,8 @@ import * as fileValidator from '../validators/file.validator.ts'
 import { prisma } from "../models/index.ts";
 import { BadRequestError, NotFoundError } from "../lib/errors.ts";
 import { existsSync } from "node:fs";
-import sharp from "sharp";
+import * as sharpService from "../services/sharp.service.ts";
+
 
 export async function upload(req: Request, res: Response) {
 
@@ -49,7 +50,7 @@ export async function getFile(req: Request, res: Response) {
   // on décompose l'objet retourné, pour récupérer directement id à l'intérieur
   const { id } = await fileValidator.IdSchema.parseAsync(req.params);
 
-  const queries = await fileValidator.QuerySchema.parseAsync(req.query);
+  const queries: fileValidator.SharpQuery = await fileValidator.QuerySchema.parseAsync(req.query);
 
   // 2. interroger la BDD pour récupérer les infos du fichier demandé
   const file = await prisma.file.findUnique({
@@ -81,58 +82,8 @@ export async function getFile(req: Request, res: Response) {
   }
 
   // ici le fichier est bien une image ET des queries sont demandées pour transformer l'image
-
-  // un objet sharp construit à partir du fichier
-  const image = sharp(file.path);
-
-  if (queries.resize) {
-    image.resize(queries.resize.width, queries.resize.height);
-  }
-
-  if (queries.quality) {
-    // découpe la string file.mimeType autour de "/" et récupère la partie de droite 
-    const format = file.mimetype.split('/')[1]
-
-    // vérifie que le format attendu est bien supporté par sharp
-    if (format !== "jpeg" &&
-      format !== "png" &&
-      format !== "webp" &&
-      format !== "avif"
-    ) {
-      throw new BadRequestError("Format d’image non pris en charge");
-    }
-
-    // conserve le format initial de l'image et réduis sa qualité
-    image.toFormat(format, { quality: queries.quality });
-  }
-
-  if (queries.rotate) {
-    image.rotate(queries.rotate);
-  }
-
-  if (queries.blur) {
-    image.blur(queries.blur);
-  }
-
-  // change le format de l'image
-  if (queries.format) {
-    image.toFormat(queries.format);
-  }
-
-  if (queries.negate) {
-    image.negate();
-  }
-
-  if (queries.tint) {
-    image.tint(queries.tint);
-  }
-
-  if (queries.crop) {
-    image.extract(queries.crop);
-  }
-
-  // transforme l'image sharp en un buffer prêt à être renvoyé
-  const buffer = await image.toBuffer();
+  // appelle le service pour transformer l'image 
+  const buffer = await sharpService.transform(file, queries);
 
   res.setHeader('Content-Type', queries.format ? `image/${queries.format}` : file.mimetype);
   res.setHeader('Content-Length', buffer.length.toString());
